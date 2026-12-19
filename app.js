@@ -12,38 +12,60 @@ const strings = {
     'Перенос сюжетных сейвов с ПК или старого порта Switch в слоты Xbox 360 TU27 для gtav-nx'
   ],
   filesHeading: ['Save file', 'Файл сохранения'],
-  dropPc: ['PC or legacy Switch save', 'Сейв с ПК или старого порта Switch'],
-  dropX: ['Custom gtav-nx template save', 'Свой шаблонный сейв gtav-nx'],
+  dropPc: ['Drop PC or legacy Switch save', 'Перетащите сейв ПК или старого порта'],
+  dropX: ['Custom Xbox 360 template (optional)', 'Свой шаблон Xbox 360 (опционально)'],
   browse: ['Choose', 'Выбрать'],
   change: ['Replace', 'Заменить'],
   tplBuiltin: ['TU27 template built in', 'Шаблон TU27 встроен'],
   tplCustom: ['Custom template', 'Свой шаблон'],
   tplLoading: ['Loading TU27 template…', 'Загрузка шаблона TU27…'],
   tplMissing: ['Template required', 'Нужен шаблон'],
-  customTpl: ['Use a custom Xbox 360 template (optional)', 'Использовать свой шаблон Xbox 360 (опционально)'],
-  customTplText: [
-    'A clean TU27 template is already built in. Only choose your own SGTA50015 if you need a different title update.',
-    'Чистый шаблон TU27 уже встроен. Выбирайте свой SGTA50015 только если нужна другая версия обновления.'
+  whereSave: ['Where to get your save (Switch DBI MTP or PC)', 'Где взять сейв (Switch через DBI MTP или ПК)'],
+  whereSaveSwitch: [
+    'Legacy Switch port: connect Switch via USB, open DBI → Run MTP Responder → 7: Saves → Installed games → GTA V (or dump via JKSV / Checkpoint).',
+    'Старый порт Switch: подключите Switch по USB, откройте DBI → Run MTP Responder → 7: Saves → Installed games → GTA V (или сделайте дамп в JKSV / Checkpoint).'
   ],
-  removeTpl: ['Use built-in TU27 template', 'Вернуть встроенный шаблон TU27'],
+  whereSavePc: [
+    'Windows PC: open Documents\\Rockstar Games\\GTA V\\Profiles\\<id>\\.',
+    'ПК (Windows): откройте Документы\\Rockstar Games\\GTA V\\Profiles\\<id>\\.'
+  ],
+  whereSavePick: [
+    'Copy a file named SGTA50000–SGTA50015 (SGTA50015 is autosave). Do not pick .bak files or pc_settings.bin.',
+    'Возьмите файл SGTA50000–SGTA50015 (SGTA50015 — автосейв). Файлы .bak и pc_settings.bin не подходят.'
+  ],
   keys: ['Encryption keys', 'Ключи шифрования'],
-  pcKey: ['PC key', 'Ключ ПК'],
-  xKey: ['Xbox 360 key', 'Ключ Xbox 360'],
-  dropXex: ['Extract Xbox 360 key from default.xex', 'Извлечь ключ Xbox 360 из default.xex'],
-  xexOk: ['Key extracted from default.xex', 'Ключ извлечён из default.xex'],
+  pcKey: ['PC save key', 'Ключ сейвов ПК'],
+  xKey: ['Xbox 360 save key', 'Ключ сейвов Xbox 360'],
+  dropXex: ['Auto-extract from default.xex', 'Авто-извлечь из default.xex'],
+  xexOk: ['Xbox 360 key extracted from default.xex', 'Ключ Xbox 360 извлечён из default.xex'],
   xexVerified: ['Key extracted and verified against template', 'Ключ извлечён и проверен по шаблону'],
   xexFail: ['Could not extract key from default.xex', 'Не удалось извлечь ключ из default.xex'],
+  whereKeys: ['How to get both keys', 'Как получить оба ключа'],
+  whereKeysX: [
+    'Xbox 360 key (easiest): connect Switch via USB, open DBI → Run MTP Responder → 1: SD Card → /switch/gtav-nx/data/game/default.xex and drop it into the box above. The key is extracted locally in milliseconds.',
+    'Ключ Xbox 360 (проще всего): подключите Switch по USB, откройте DBI → Run MTP Responder → 1: SD Card → /switch/gtav-nx/data/game/default.xex и перетащите файл в поле выше — ключ извлечётся локально за миллисекунды.'
+  ],
+  whereKeysPc: [
+    'PC save key: paste the standard 64-hex GTA V PC AES-256 save key (the same key used by OpenIV / GTA V Save Editor), or drop an already-decrypted PSIN save to skip this field.',
+    'Ключ ПК: вставьте стандартный 64-значный hex-ключ AES-256 для сейвов GTA V PC (тот же, что используется в OpenIV / GTA V Save Editor), либо загрузите уже расшифрованный PSIN-файл — тогда ключ ПК не нужен.'
+  ],
+  whereKeysWhy: [
+    'Keys are not bundled in this repository for legal reasons. Enable "Remember in localStorage" below so you only enter them once.',
+    'Ключи не вшиты в репозиторий по юридическим причинам. Включите «Запомнить в localStorage» ниже, чтобы ввести их один раз.'
+  ],
   placeholder: ['64 hex characters', '64 hex-символа'],
+  xPlaceholder: ['Auto-filled by default.xex or paste 64 hex chars', 'Заполнится из default.xex или вставьте 64 hex-символа'],
   plain: ['Decrypted PSIN · PC key not needed', 'Открытый PSIN · ключ ПК не нужен'],
-  remember: ['Remember in localStorage', 'Запомнить в localStorage'],
+  remember: ['Remember keys on this device', 'Запомнить ключи на этом устройстве'],
   warning: [
-    'Saved in plain text for this origin after conversion. Use only on a personal device.',
-    'Сохраняется в открытом виде для этого домена после конвертации. Только для личного устройства.'
+    'Stored in plain text in localStorage for this site after conversion. Use only on a personal device.',
+    'Сохраняется в открытом виде в localStorage этого сайта после конвертации. Только для личного устройства.'
   ],
   clear: ['Clear', 'Очистить'],
   cleared: ['Saved keys cleared', 'Сохранённые ключи удалены'],
   unavailable: ['Browser storage is unavailable', 'Хранилище браузера недоступно'],
-  slot: ['Target slot', 'Слот'],
+  slot: ['Target slot on Switch', 'Целевой слот на Switch'],
+  advanced: ['Advanced options (title, autosave fix, thumbnail, template)', 'Дополнительно (название, фикс автосейва, миниатюра, шаблон)'],
   labelTitle: ['Save title', 'Название сохранения'],
   name: ['Mission name', 'Название миссии'],
   hint: ['Must end with " - MM/DD/YY HH:MM:SS"', 'В конце обязательно « - ММ/ДД/ГГ ЧЧ:ММ:СС»'],
@@ -55,17 +77,26 @@ const strings = {
   thumb: ['Slot thumbnail (optional)', 'Миниатюра слота (необязательно)'],
   add: ['Add PNG', 'Выбрать'],
   remove: ['Remove thumbnail', 'Убрать миниатюру'],
+  removeTpl: ['Use built-in TU27 template', 'Вернуть встроенный шаблон TU27'],
   convert: ['Convert save', 'Конвертировать'],
   busy: ['Converting…', 'Конвертация…'],
   zip: ['Download ZIP', 'Скачать ZIP'],
-  install: ['How to install on Switch', 'Установка на Switch'],
-  backup: [
-    'Close gtav-nx, back up your profile folder, and extract the ZIP into this directory.',
-    'Закройте gtav-nx, сделайте бэкап профиля и распакуйте ZIP прямо в эту папку.'
+  install: ['How to install on Switch (DBI MTP)', 'Как перенести на Switch (DBI MTP)'],
+  installStep1: [
+    'Close gtav-nx on Switch, connect USB, and open DBI → Run MTP Responder → 1: SD Card.',
+    'Закройте gtav-nx на Switch, подключите USB и откройте DBI → Run MTP Responder → 1: SD Card.'
   ],
-  load: [
-    'Keep both 00000001 and Headers folders. Launch GTA V and open Game → Load Game.',
-    'Сохраните обе папки — 00000001 и Headers. В GTA V откройте «Игра → Загрузить игру».'
+  installStep2: [
+    'Open /switch/gtav-nx/data/user/<profile>/545408A7/ (profile is usually B13EBABEBABEBABE, created after running gtav-nx once) and back it up first.',
+    'Откройте /switch/gtav-nx/data/user/<профиль>/545408A7/ (обычно папка B13EBABEBABEBABE — появляется после первого запуска gtav-nx) и сделайте её бэкап.'
+  ],
+  installStep3: [
+    'Extract the ZIP into 545408A7/ and merge the 00000001 and Headers folders without deleting existing slots.',
+    'Распакуйте ZIP прямо в 545408A7/ с объединением папок 00000001 и Headers (не удаляя другие слоты).'
+  ],
+  installStep4: [
+    'Launch gtav-nx → Game → Load Game, load your slot, check the map and character, then quick-save once via the in-game phone.',
+    'Запустите gtav-nx → Игра → Загрузить игру, проверьте карту и героя, затем один раз сохранитесь через телефон в игре.'
   ],
   footer: ['Unofficial utility · Story Mode only', 'Неофициальная утилита · только сюжет'],
   auto: ['Autosave', 'Автосейв'],
@@ -77,8 +108,14 @@ const strings = {
   storyTag: ['Story Mode', 'Сюжет'],
   fogTag: ['128×128 Xenos', '128×128 Xenos'],
   explored: ['explored', 'открыто'],
+  stillNeed: ['Still needed:', 'Осталось указать:'],
+  needSave: ['save file', 'файл сейва'],
+  needXKey: ['Xbox 360 key (or default.xex)', 'ключ Xbox 360 (или default.xex)'],
+  needPcKey: ['PC key', 'ключ ПК'],
+  needTpl: ['Xbox 360 template', 'шаблон Xbox 360'],
+  wrongFile: ['Pick SGTA50000–SGTA50015, not .bak / .header / pc_settings.bin', 'Нужен файл SGTA50000–SGTA50015, а не .bak / .header / pc_settings.bin'],
   missing: ['Choose a PC save to convert', 'Выберите сейв ПК для конвертации'],
-  missingTpl: ['Built-in template unavailable — choose a custom SGTA50015', 'Встроенный шаблон недоступен — выберите свой SGTA50015'],
+  missingTpl: ['Built-in template unavailable — choose a custom SGTA50015 in Advanced', 'Встроенный шаблон недоступен — выберите SGTA50015 в «Дополнительно»'],
   invalid: ['Title must include a valid date and time (127 UTF-16 units max)', 'Проверьте название, дату и время (до 127 символов UTF-16)'],
   failed: ['Conversion failed', 'Ошибка конвертации'],
   fileError: ['Invalid file format or size (16 MiB max)', 'Неверный формат или размер файла (до 16 МиБ)'],
@@ -108,9 +145,19 @@ let lang = navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
 let result, resultFog, builtinTemplate = null, builtinFailed = false, busy = false, info, storageMessage, xexStatus, error
 const t = key => strings[key][lang === 'ru' ? 1 : 0]
 const downloadIds = ['zip', 'save', 'header']
+const isHexKey = v => /^[a-f\d]{64}$/i.test(v.trim())
 
 function activeTemplate() {
   return files.xbox?.bytes || builtinTemplate
+}
+
+function missingParts() {
+  const list = []
+  if (!files.pc) list.push(t('needSave'))
+  if (builtinFailed && !files.xbox) list.push(t('needTpl'))
+  if (!isHexKey($('xKey').value)) list.push(t('needXKey'))
+  if (!info?.plain && !isHexKey($('pcKey').value)) list.push(t('needPcKey'))
+  return list
 }
 
 async function loadBuiltinTemplate() {
@@ -128,7 +175,7 @@ async function loadBuiltinTemplate() {
     }
   } catch {
     builtinFailed = true
-    $('tplDetails').open = true
+    $('advanced').open = true
   }
   render()
 }
@@ -142,7 +189,6 @@ function drawFog(fogBytes) {
   ctx.fillStyle = '#141416'
   ctx.fillRect(0, 0, w, h)
 
-  // Subtle radar coordinate grid
   ctx.strokeStyle = 'rgba(237, 237, 237, 0.06)'
   ctx.lineWidth = 1
   for (let i = 32; i < 128; i += 32) {
@@ -153,7 +199,6 @@ function drawFog(fogBytes) {
   }
 
   if (!fogBytes || fogBytes.length !== 16384) {
-    // Subtle San Andreas island silhouette + center crosshair while waiting
     ctx.fillStyle = 'rgba(237, 237, 237, 0.055)'
     ctx.beginPath()
     ctx.moveTo(64, 8)
@@ -188,7 +233,7 @@ function drawFog(fogBytes) {
   ctx.putImageData(img, 0, 0)
 }
 
-function renderPreview() {
+function renderPreview(missing) {
   const slot = $('slot').value || 'SGTA50000'
   $('previewSlot').textContent = slot
 
@@ -208,7 +253,7 @@ function renderPreview() {
   if (result) {
     dot.classList.add('done')
     $('previewState').textContent = t('doneState')
-  } else if (files.pc && activeTemplate()) {
+  } else if (!missing.length) {
     dot.classList.add('ready')
     $('previewState').textContent = t('readyState')
   } else {
@@ -258,19 +303,23 @@ function render() {
     ].filter(Boolean).join(' — ')
   $('pcKey').disabled = !!info?.plain
   $('pcKey').placeholder = t(info?.plain ? 'plain' : 'placeholder')
-  $('xKey').placeholder = t('placeholder')
+  $('xKey').placeholder = t('xPlaceholder')
   $('title').placeholder = t('name') + ' - MM/DD/YY HH:MM:SS'
   $('hint').classList.toggle('invalid', $('title').getAttribute('aria-invalid') === 'true')
   $('storage').textContent = storageMessage ? t(storageMessage) : $('remember').checked ? t('warning') : ''
   $('xexStatus').textContent = xexStatus ? t(xexStatus.key) + (xexStatus.detail ? ' · ' + xexStatus.detail : '') : ''
   $('xexStatus').classList.toggle('error', !!xexStatus?.isError)
   $('message').textContent = error ? t(error.key) + (error.detail ? ' · ' + error.detail : '') : ''
+
+  const missing = missingParts()
+  $('readiness').textContent = (!result && !error && missing.length) ? t('stillNeed') + ' ' + missing.join(', ') : ''
   $('result').hidden = !result
   $('convert').hidden = !!result
   $('convert').disabled = busy
+  $('convert').classList.toggle('pending', !busy && missing.length > 0)
   if (busy) $('convert').querySelector('span').textContent = t('busy')
 
-  renderPreview()
+  renderPreview(missing)
 
   if (!result) return
   const s = result
@@ -335,6 +384,11 @@ async function load(id, file) {
   render()
   if (!file) return
   try {
+    if (id === 'pc' && /\.(bak|header|zip|png|bin|xex)$/i.test(file.name)) {
+      error = {key: 'wrongFile', detail: file.name}
+      render()
+      return
+    }
     if (!file.size || file.size > LIMIT) throw Error()
     const bytes = new Uint8Array(await file.arrayBuffer())
     if (versions[id] !== version) return
@@ -389,10 +443,13 @@ function download(id, name, bytes, type = 'application/octet-stream') {
 function run() {
   if (!files.pc) return error = {key: 'missing'}
   const template = activeTemplate()
-  if (!template) return error = {key: 'missingTpl'}
-  for (const id of ['pcKey', 'xKey']) {
+  if (!template) {
+    $('advanced').open = true
+    return error = {key: 'missingTpl'}
+  }
+  for (const id of ['xKey', 'pcKey']) {
     const field = $(id)
-    if (!field.disabled && !/^[a-f\d]{64}$/i.test(field.value.trim())) {
+    if (!field.disabled && !isHexKey(field.value)) {
       field.setAttribute('aria-invalid', 'true')
       field.focus()
       return error = {key: id, detail: t('placeholder')}
@@ -400,6 +457,7 @@ function run() {
   }
   const title = $('title').value, slot = $('slot').value
   if (!validTitle(title)) {
+    $('advanced').open = true
     $('title').setAttribute('aria-invalid', 'true')
     $('title').focus()
     return error = {key: 'invalid'}
@@ -422,6 +480,12 @@ function run() {
 for (const button of document.querySelectorAll('.lang button')) button.onclick = () => {
   lang = button.lang
   render()
+}
+for (const btn of document.querySelectorAll('.eye-btn')) btn.onclick = () => {
+  const input = $(btn.dataset.toggle)
+  const show = input.type === 'password'
+  input.type = show ? 'text' : 'password'
+  btn.setAttribute('aria-pressed', show)
 }
 for (const slot of slots) $('slot').add(new Option(slot, slot))
 for (const id of ['pc', 'xbox', 'thumb', 'xex']) {

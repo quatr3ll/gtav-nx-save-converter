@@ -23,7 +23,7 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, p, pre { margin: 0; }
-[hidden], .icons, :is(#meta, #message, #storage, #xexStatus):empty { display: none; }
+[hidden], .icons, :is(#meta, #message, #storage, #xexStatus, #readiness):empty { display: none; }
 
 svg {
   width: 16px;
@@ -484,6 +484,46 @@ input[type="checkbox"] {
   margin: 20px 0;
 }
 
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-wrap .input { padding-right: 40px; }
+.eye-btn {
+  position: absolute;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-muted);
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.eye-btn:hover { color: var(--text); background: var(--raised); }
+.eye-btn[aria-pressed="true"] { color: var(--accent); }
+
+.readiness-line {
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.guide-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.adv-stack { margin-top: 12px; }
+
 /* Primary & secondary actions */
 .action-area { margin-top: 20px; }
 .btn-primary, .btn-secondary {
@@ -507,6 +547,16 @@ input[type="checkbox"] {
 .btn-primary:hover:not(:disabled) { background: #ffffff; }
 .btn-primary:active:not(:disabled) { transform: scale(0.985); }
 .btn-primary:disabled { opacity: 0.6; cursor: progress; }
+.btn-primary.pending {
+  background: var(--raised);
+  color: var(--text-secondary);
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.btn-primary.pending:hover:not(:disabled) {
+  background: var(--raised-hover);
+  color: var(--text);
+}
 
 .secondary-links {
   display: grid;

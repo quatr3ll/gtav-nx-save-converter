@@ -15,15 +15,13 @@ Xbox 360 key automatically in-browser from your own `default.xex` (from
 
 ## Before you start
 
-- **Back up the entire Switch profile.** Pick an unused manual slot. Extracting
-  the ZIP over an existing slot replaces the save and its header.
-- On Windows, look under `Documents\Rockstar Games\GTA V\Profiles\<profile>\`
-  for `SGTA500xx`. Some installations use [GTAV](https://support.rockstargames.com/articles/4YCEXeZHZXBkQuzdTJcqLB/rockstar-games-error-code-17)
-  as the folder name. You can also use a decrypted PC PSO beginning with `PSIN`.
-- **Built-in TU27 template:** a clean TU27 template is bundled automatically, so
-  you do not need to copy `SGTA50015` from Switch. If you ever need a different
-  title update, expand **Use a custom Xbox 360 template** and drop your own
-  `SGTA50015` (raw encrypted or decrypted `PSIN`).
+- **Back up your `gtav-nx` profile folder first.** Pick a free manual slot (`SGTA50000`–`SGTA50014`).
+- **Getting your old save:**
+  - *Legacy Switch port:* connect Switch via USB → **DBI → Run MTP Responder → `7: Saves` → Installed games → GTA V** (or dump via JKSV / Checkpoint).
+  - *Windows PC:* `Documents\Rockstar Games\GTA V\Profiles\<profile>\`.
+  - Copy `SGTA50000`–`SGTA50015` (`SGTA50015` is autosave). Ignore `.bak` files and `pc_settings.bin`. Decrypted `PSIN` files are also supported.
+- **Getting the Xbox 360 key (no hex hunting):** connect Switch via USB → **DBI → Run MTP Responder → `1: SD Card`** → drag `/switch/gtav-nx/data/game/default.xex` directly into the page. The key is extracted locally in-browser in milliseconds.
+- **Built-in TU27 template:** a clean TU27 template is bundled automatically, so you do not need to copy `SGTA50015` from `gtav-nx`. A custom template override is available under **Advanced options**.
 
 ## Convert and install
 
@@ -129,20 +127,15 @@ is adapted in `.github/workflows/pages.yml`. Pull requests run tests. A push
 to main or a manual run on main tests and deploys only the listed browser assets.
 No repository secrets are needed.
 
-## Инструкция на русском
+## Инструкция на русском (Switch через DBI MTP)
 
-1. Сделайте резервную копию профиля Switch (папка `/switch/gtav-nx/data/user/<профиль>/545408A7/`).
-   Шаблон Xbox 360 TU27 уже встроен — копировать `SGTA50015` со Switch не нужно.
-2. Выберите **Ru**, перетащите сейв ПК (или старого порта Switch). Для ключа
-   Xbox 360 просто перетащите `default.xex` из `/switch/gtav-nx/data/game/`
-   (ключ извлечётся локально в браузере) либо введите вручную; ключ ПК введите
-   вручную (64 hex-символа) или используйте открытый `PSIN`.
-3. Выберите свободный слот, проверьте окончание названия
-   ` - ММ/ДД/ГГ ЧЧ:ММ:СС`. Для автосейва в воздухе оставьте очистку включённой.
-   Нажмите **Конвертировать** и скачайте ZIP.
-4. Распакуйте обе папки из архива прямо в `545408A7` своего профиля.
-   В GTA V откройте **Игра → Загрузить игру**. Проверьте карту, персонажа
-   и ход миссии, затем пересохранитесь в отдельный слот.
+1. **Заберите старый сейв:** подключите Switch по USB, откройте **DBI → Run MTP Responder → `7: Saves` → Installed games → GTA V** (или JKSV / Checkpoint) и скопируйте файл `SGTA50000`–`SGTA50015` (не `.bak` и не `pc_settings.bin`). На ПК он лежит в `Документы\Rockstar Games\GTA V\Profiles\<id>\`.
+2. **Подготовьте ключи:**
+   - **Ключ Xbox 360:** в том же **DBI → `1: SD Card`** перетащите `/switch/gtav-nx/data/game/default.xex` прямо на страницу — ключ извлечётся локально в браузере.
+   - **Ключ ПК:** вставьте стандартный 64-значный hex-ключ AES-256 для сейвов GTA V PC (либо используйте открытый `PSIN` — тогда ключ ПК не нужен). При желании отметьте «Запомнить ключи на этом устройстве».
+3. **Сконвертируйте:** перетащите сейв, выберите свободный слот (`SGTA50000`–`SGTA50014`) и нажмите **Конвертировать** → **Скачать ZIP**. Шаблон TU27 уже встроен.
+4. **Скопируйте на Switch:** закройте `gtav-nx`, в **DBI → `1: SD Card`** откройте `/switch/gtav-nx/data/user/<профиль>/545408A7/` (обычно папка `B13EBABEBABEBABE`, создаётся после первого запуска `gtav-nx`), сделайте её бэкап и распакуйте ZIP внутрь с **объединением** папок `00000001` и `Headers`.
+5. Запустите `gtav-nx` → **Игра → Загрузить игру**, проверьте карту и героя, затем один раз пересохранитесь через телефон в игре.
 
 ## License
 
