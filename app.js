@@ -20,10 +20,10 @@ const strings = {
   tplCustom: ['Custom template', 'Свой шаблон'],
   tplLoading: ['Loading TU27 template…', 'Загрузка шаблона TU27…'],
   tplMissing: ['Template required', 'Нужен шаблон'],
-  whereSave: ['Where to get your save (Switch DBI MTP or PC)', 'Где взять сейв (Switch через DBI MTP или ПК)'],
+  whereSave: ['Where to get your save (Switch or PC)', 'Где взять сейв (Switch или ПК)'],
   whereSaveSwitch: [
-    'Legacy Switch port: connect Switch via USB, open DBI → Run MTP Responder → 7: Saves → Installed games → GTA V (or dump via JKSV / Checkpoint).',
-    'Старый порт Switch: подключите Switch по USB, откройте DBI → Run MTP Responder → 7: Saves → Installed games → GTA V (или сделайте дамп в JKSV / Checkpoint).'
+    'Legacy Switch port: dump your GTA V save with JKSV or Checkpoint (or DBI MTP → 7: Saves).',
+    'Старый порт Switch: заберите сейв через DBI → Run MTP Responder → 7: Saves → GTA V (либо сделайте дамп в JKSV / Checkpoint).'
   ],
   whereSavePc: [
     'Windows PC: open Documents\\Rockstar Games\\GTA V\\Profiles\\<id>\\.',
@@ -42,8 +42,8 @@ const strings = {
   xexFail: ['Could not extract key from default.xex', 'Не удалось извлечь ключ из default.xex'],
   whereKeys: ['How to get both keys', 'Как получить оба ключа'],
   whereKeysX: [
-    'Xbox 360 key (easiest): connect Switch via USB, open DBI → Run MTP Responder → 1: SD Card → /switch/gtav-nx/data/game/default.xex and drop it into the box above. The key is extracted locally in milliseconds.',
-    'Ключ Xbox 360 (проще всего): подключите Switch по USB, откройте DBI → Run MTP Responder → 1: SD Card → /switch/gtav-nx/data/game/default.xex и перетащите файл в поле выше — ключ извлечётся локально за миллисекунды.'
+    'Xbox 360 key (easiest): access your Switch SD card (microSD reader, Hekate UMS, ftpd, or DBI MTP) and drop /switch/gtav-nx/data/game/default.xex into the box above. The key is extracted locally in milliseconds.',
+    'Ключ Xbox 360 (проще всего): откройте SD-карту Switch (DBI → Run MTP Responder → 1: SD Card, картридер, Hekate UMS или FTP) и перетащите /switch/gtav-nx/data/game/default.xex в поле выше — ключ извлечётся локально за миллисекунды.'
   ],
   whereKeysPc: [
     'PC save key: paste the standard 64-hex GTA V PC AES-256 save key (the same key used by OpenIV / GTA V Save Editor), or drop an already-decrypted PSIN save to skip this field.',
@@ -81,10 +81,10 @@ const strings = {
   convert: ['Convert save', 'Конвертировать'],
   busy: ['Converting…', 'Конвертация…'],
   zip: ['Download ZIP', 'Скачать ZIP'],
-  install: ['How to install on Switch (DBI MTP)', 'Как перенести на Switch (DBI MTP)'],
+  install: ['How to install on Switch', 'Как перенести на Switch'],
   installStep1: [
-    'Close gtav-nx on Switch, connect USB, and open DBI → Run MTP Responder → 1: SD Card.',
-    'Закройте gtav-nx на Switch, подключите USB и откройте DBI → Run MTP Responder → 1: SD Card.'
+    'Close gtav-nx on Switch and open your SD card (microSD reader, Hekate UMS, ftpd, or DBI MTP).',
+    'Закройте gtav-nx на Switch и откройте SD-карту (DBI → Run MTP Responder → 1: SD Card, картридер, Hekate UMS или FTP).'
   ],
   installStep2: [
     'Open /switch/gtav-nx/data/user/<profile>/545408A7/ (profile is usually B13EBABEBABEBABE, created after running gtav-nx once) and back it up first.',
