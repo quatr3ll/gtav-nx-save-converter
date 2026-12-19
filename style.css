@@ -10,7 +10,7 @@
 }
 * {box-sizing:border-box}
 body,h1,h2,p,pre {margin:0}
-[hidden], .icons, :is(#meta,#message,#storage):empty {display:none}
+[hidden], .icons, :is(#meta,#message,#storage,#xexStatus):empty {display:none}
 svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap {width:min(1080px,92%);margin:auto}
 header {border-bottom:1px solid #ffffff12}
@@ -85,7 +85,8 @@ a:hover,.link:hover,summary:hover {color:var(--accent)}
 .links a {flex:1;text-align:center;color:#dbebdc;font:13px var(--mono)}
 .links a:hover {border-color:var(--accent)}
 #log {color:#b7e4ae;background:#0b100e;white-space:pre-wrap;line-height:1.7;border-radius:9px;padding:14px}
-#meta {white-space:pre-line;color:#cbebbe}
+#meta,#xexStatus {white-space:pre-line;color:#cbebbe}
+#xexStatus.error {color:var(--error)}
 footer {margin:28px 0;padding-top:18px;border-top:1px solid var(--line);font-size:12px}
 @media (max-width:1050px) {
   .hero {background-size:54% auto;min-height:145px}

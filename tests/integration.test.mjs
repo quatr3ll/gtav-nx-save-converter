@@ -7,6 +7,7 @@ import {decryptECB, parseKey} from '../core/aes.js'
 import {Pso, SV, PED, SCRIPT, ascii, checksum} from '../core/pso.js'
 import {convert, tile, sanitize} from '../core/convert.js'
 import {makeHeader} from '../core/output.js'
+import {extractX360KeyFromXex} from '../core/xex.js'
 
 const {GTAV_TEST_DIR: dir, GTAV_PC_KEY, GTAV_X360_KEY} = process.env
 const skip = !(dir && GTAV_PC_KEY && GTAV_X360_KEY) && 'Local fixtures and both environment keys required'
@@ -107,3 +108,12 @@ for (const slot of ['SGTA50000','SGTA50015']) {
     assert.equal(diff, -1, 'Python difference at 0x'+diff.toString(16))
   })
 }
+
+test('Real default.xex X360 key extraction', {skip}, () => {
+  const xex = readFileSync(join(dir, 'switch/gtav-nx/data/game/default.xex'))
+  const template = read('xbox/SGTA50015')
+  const {key, hex, verified} = extractX360KeyFromXex(xex, template)
+  assert.equal(verified, true)
+  assert.equal(hex, GTAV_X360_KEY.toLowerCase())
+  assert.ok(Buffer.from(key).equals(parseKey(GTAV_X360_KEY)))
+})

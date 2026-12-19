@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir -p _site/core
           cp index.html style.css skyline.svg app.js _site/
-          cp core/{aes,builder,convert,output,pso}.js _site/core/
+          cp core/{aes,builder,convert,output,pso,xex}.js _site/core/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

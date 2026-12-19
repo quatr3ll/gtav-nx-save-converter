@@ -1,13 +1,14 @@
 # GTA V Save Converter
 
-Convert a GTA V **PC Story Mode** save to a raw **Xbox 360 TU27** save and
+Convert a GTA V **PC Story Mode** (or older PC-based Nintendo Switch port) save to a raw **Xbox 360 TU27** save and
 Xenia header for [gtav-nx](https://github.com/LoLrD/gtav-nx) on Nintendo Switch.
 The page runs in English or Russian. [Инструкция на русском](#инструкция-на-русском)
 
 The converter runs entirely in your browser. It has no backend, analytics,
 external libraries, CDN assets or build step. This repository contains no
-game files, saves or encryption keys. Supply your own keys manually. The
-converter does not read executables or extract keys from XEX files.
+game files, saves or GTA V encryption keys. You can extract the Xbox 360 key
+automatically in-browser from your own `default.xex` (from `gtav-nx/data/game/`),
+and provide your PC key manually (or use a decrypted `PSIN` save).
 
 ## Before you start
 
@@ -31,8 +32,11 @@ a template.
 
 1. Drop the PC save and template into their respective panels. For a normal PC
    save, check the detected mission, progress and date.
-2. Enter each AES-256 key as 64 hexadecimal characters. A decrypted PC PSO
-   needs only the Xbox key. By default keys stay in memory. **Remember keys**
+2. For the **Xbox 360 key**, either drop `/switch/gtav-nx/data/game/default.xex`
+   into the extractor box (runs locally in-browser in O(1) via AES-128-CBC and
+   verifies `PSIN` against your template save) or paste 64 hex characters.
+   For the **PC key**, paste 64 hex characters (a decrypted PC PSO starting with
+   `PSIN` needs only the Xbox key). By default keys stay in memory. **Remember keys**
    saves them after a successful conversion in plain text in localStorage.
    Other scripts on the same origin can read them, including other Pages sites
    hosted under the same domain. Prefer a private local origin. **Clear saved
@@ -133,9 +137,11 @@ No repository secrets are needed.
 1. Сделайте резервную копию профиля Switch. В gtav-nx дождитесь автосохранения
    и закройте игру. Скопируйте файл `00000001/SGTA50015/SGTA50015` из папки
    `/switch/gtav-nx/data/user/<профиль>/545408A7/`.
-2. Выберите **RU**, перетащите сейв ПК и шаблон Switch. Введите свои ключи
-   вручную, по 64 шестнадцатеричных символа. Для открытого PSIN нужен только
-   ключ Xbox. Сохранение ключей в браузере по умолчанию выключено.
+2. Выберите **RU**, перетащите сейв ПК (или старого порта Switch) и шаблон
+   `gtav-nx`. Для ключа Xbox 360 просто перетащите `default.xex` из папки
+   `/switch/gtav-nx/data/game/` (ключ извлечётся локально в браузере) либо введите
+   вручную; ключ ПК введите вручную (64 hex-символа) или используйте открытый
+   `PSIN`. Сохранение ключей в браузере по умолчанию выключено.
 3. Выберите свободный слот, проверьте окончание названия
    ` - ММ/ДД/ГГ ЧЧ:ММ:СС`. Для автосейва в воздухе оставьте очистку включённой.
    Нажмите **Конвертировать** и скачайте ZIP.

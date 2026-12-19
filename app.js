@@ -2,12 +2,17 @@ import {parseKey} from './core/aes.js'
 import {LIMIT, hex} from './core/pso.js'
 import {convert} from './core/convert.js'
 import {slots, metadata, validTitle, makeHeader, makeZip} from './core/output.js'
+import {XEX_LIMIT, extractX360KeyFromXex} from './core/xex.js'
 
 const strings = {
   privacy:['100% client-side. Your files never leave your browser.', 'Всё локально. Файлы остаются в вашем браузере.'],
   title:['GTA V Save Converter','Конвертер сейвов GTA V'],
-  pc:['PC save','Сейв с ПК'], xbox:['Xbox 360 template','Шаблон Xbox 360'],
-  dropPc:['Drop your PC save here','Перетащите сейв с ПК'], dropX:['Drop your Xbox 360 save here','Перетащите сейв Xbox 360'],
+  pc:['PC / old Switch save','Сейв ПК / старого порта Switch'], xbox:['Xbox 360 template','Шаблон Xbox 360 (gtav-nx)'],
+  dropPc:['Drop your PC / old Switch save','Перетащите сейв ПК / старого порта'], dropX:['Drop your gtav-nx template save','Перетащите шаблонный сейв gtav-nx'],
+  dropXex:['Or extract X360 key from default.xex','Или извлечь ключ Xbox 360 из default.xex'],
+  xexOk:['✓ Xbox 360 key extracted from default.xex','✓ Ключ Xbox 360 извлечён из default.xex'],
+  xexVerified:['✓ Key extracted and verified against template','✓ Ключ извлечён и проверен по шаблону'],
+  xexFail:['Could not extract key from default.xex','Не удалось извлечь ключ из default.xex'],
   browse:['Browse','Выбрать'], change:['Replace','Заменить'],
   where:['Where do I find the template?', 'Где найти шаблон?'],
   whereText:['Start a game in gtav-nx and let it autosave. Close the game and copy this file from your Switch.',
@@ -50,7 +55,7 @@ const $ = id => document.getElementById(id)
 const files = {}, versions = {}
 const storageKey = 'gtav-nx.save.keys.v1'
 let lang = navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
-let result, busy = false, info, storageMessage, error
+let result, busy = false, info, storageMessage, xexStatus, error
 const t = key => strings[key][lang === 'ru' ? 1 : 0]
 const downloadIds = ['zip','save','header']
 
@@ -74,6 +79,8 @@ function render() {
   $('xKey').placeholder = t('placeholder')
   $('title').placeholder = t('name')+' - MM/DD/YY HH:MM:SS'
   $('storage').textContent = storageMessage ? t(storageMessage) : $('remember').checked ? t('warning') : ''
+  $('xexStatus').textContent = xexStatus ? t(xexStatus.key)+(xexStatus.detail ? ' · '+xexStatus.detail : '') : ''
+  $('xexStatus').classList.toggle('error', !!xexStatus?.isError)
   $('message').textContent = error ? t(error.key)+(error.detail ? ' · '+error.detail : '') : ''
   $('result').hidden = !result
   $('convert').hidden = !!result
@@ -161,6 +168,30 @@ async function load(id,file) {
   render()
 }
 
+async function loadXex(file) {
+  const version = versions.xex = (versions.xex || 0)+1
+  reset()
+  xexStatus = null
+  const zone = $('xex').parentElement
+  zone.classList.remove('ready')
+  render()
+  if (!file) return
+  try {
+    if (!file.size || file.size > XEX_LIMIT) throw Error('Expected default.xex up to 64 MiB')
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    if (versions.xex !== version) return
+    const {hex: keyHex, verified} = extractX360KeyFromXex(bytes, files.xbox?.bytes || null)
+    $('xKey').value = keyHex
+    $('xKey').removeAttribute('aria-invalid')
+    zone.classList.add('ready')
+    xexStatus = {key: verified ? 'xexVerified' : 'xexOk', isError: false}
+  } catch (e) {
+    if (versions.xex !== version) return
+    xexStatus = {key: 'xexFail', detail: e.message, isError: true}
+  }
+  render()
+}
+
 function download(id,name,bytes,type='application/octet-stream') {
   const link = $(id)
   link.href = URL.createObjectURL(new Blob([bytes],{type}))
@@ -203,11 +234,12 @@ for (const button of document.querySelectorAll('.lang button')) button.onclick =
   render()
 }
 for (const slot of slots) $('slot').add(new Option(slot,slot))
-for (const id of ['pc','xbox','thumb']) {
+for (const id of ['pc','xbox','thumb','xex']) {
   const input = $(id), zone = input.parentElement
   zone.dataset.default = zone.querySelector('small').textContent
+  const handle = f => id === 'xex' ? loadXex(f) : load(id,f)
   input.onchange = () => {
-    if (input.files[0]) load(id,input.files[0])
+    if (input.files[0]) handle(input.files[0])
     input.value = ''
   }
   zone.ondragover = e => { e.preventDefault(); zone.classList.add('over') }
@@ -215,7 +247,7 @@ for (const id of ['pc','xbox','thumb']) {
   zone.ondrop = e => {
     e.preventDefault()
     zone.classList.remove('over')
-    if (e.dataTransfer.files[0]) load(id,e.dataTransfer.files[0])
+    if (e.dataTransfer.files[0]) handle(e.dataTransfer.files[0])
   }
 }
 for (const event of ['dragover','drop']) window.addEventListener(event,e => e.preventDefault())
@@ -235,6 +267,8 @@ $('remember').onchange = () => {
 }
 $('clear').onclick = () => {
   reset()
+  xexStatus = null
+  $('xex').parentElement.classList.remove('ready')
   $('remember').checked = false
   $('pcKey').value = $('xKey').value = ''
   storage('clear')

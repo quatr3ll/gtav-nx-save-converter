@@ -26,7 +26,7 @@
 <main class="wrap">
   <div class="hero">
     <h1 data-t="title"></h1>
-    <div class="route">PC <svg><use href="#arrow"/></svg> Xbox 360 TU27 <span>/</span> Nintendo Switch</div>
+    <div class="route">PC / Old Switch Port <svg><use href="#arrow"/></svg> Xbox 360 TU27 <span>/</span> gtav-nx</div>
   </div>
   <div class="columns">
     <div class="stack">
@@ -58,6 +58,13 @@
         <input id="pcKey" class="key" type="password" autocomplete="off" spellcheck="false">
         <label for="xKey" data-t="xKey"></label>
         <input id="xKey" class="key" type="password" autocomplete="off" spellcheck="false">
+        <label class="drop mini" for="xex">
+          <input type="file" id="xex" accept=".xex">
+          <svg><use href="#lock"/></svg>
+          <span><strong data-t="dropXex"></strong><small>/switch/gtav-nx/data/game/default.xex</small></span>
+          <span class="browse" data-t="browse"></span>
+        </label>
+        <p id="xexStatus" role="status"></p>
         <div class="row">
           <label><input id="remember" type="checkbox"><span data-t="remember"></span></label>
           <button class="link" id="clear" data-t="clear"></button>

@@ -5,6 +5,7 @@ import {encryptECB, decryptECB, encryptCBC, decryptCBC, parseKey} from '../core/
 import {Pso, joaatSigned, ascii, checksum} from '../core/pso.js'
 import {tile, tiledOffset} from '../core/convert.js'
 import {metadata, makeHeader, validTitle, makeZip, crc32} from '../core/output.js'
+import {extractX360KeyFromXex} from '../core/xex.js'
 
 for (const [bits,mode] of [[128,'ecb'],[256,'ecb'],[128,'cbc']]) {
   test('AES '+bits+' '+mode+' vs node:crypto', () => {
@@ -87,4 +88,19 @@ test('Stored ZIP directory, payloads, names and CRC32', () => {
     i += 46+path.length
   }
   assert.equal(i,end)
+})
+
+test('XEX2 key extractor rejects invalid files and extracts from decrypted PE', () => {
+  assert.throws(() => extractX360KeyFromXex(new Uint8Array(64)))
+  assert.throws(() => extractX360KeyFromXex(new Uint8Array(1024)))
+  // Synthetic decrypted MZ image with TU27 prefix + random key at 0x17becb0
+  const fakeKey = randomBytes(32)
+  const fakeTemplate = encryptECB(Buffer.concat([ascii('PSIN'), randomBytes(12)]), fakeKey)
+  const img = new Uint8Array(0x17becb0 + 48)
+  img[0] = 0x4d; img[1] = 0x5a
+  img.set(Uint8Array.of(0x83,0x7c,0x70,0xa8,0x83,0x7c,0x70,0xb0,0x83,0x7c,0x6c,0x74,0x83,0x7c,0x6c,0x5c), 0x17becb0 - 16)
+  img.set(fakeKey, 0x17becb0)
+  const extracted = extractX360KeyFromXex(img, fakeTemplate)
+  assert.equal(extracted.hex, Buffer.from(fakeKey).toString('hex'))
+  assert.equal(extracted.verified, true)
 })
