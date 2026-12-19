@@ -29,8 +29,12 @@ function toHex(bytes) {
   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
 }
 
+function isEncryptedTemplate(template) {
+  return !!(template && template.length >= 16 && !eq(template.subarray(0, 4), PSIN))
+}
+
 function verifiesTemplate(key, template) {
-  if (!template || template.length < 16) return true
+  if (!isEncryptedTemplate(template)) return true
   return eq(decryptECB(template.subarray(0, 16), key).subarray(0, 4), PSIN)
 }
 
@@ -63,8 +67,8 @@ export function extractX360KeyFromXex(bytes, template = null) {
       if (off - 16 < 0 || off + 32 > bytes.length) continue
       const prefix = bytes.subarray(off - 16, off)
       const key = bytes.subarray(off, off + 32)
-      if ((eq(prefix, TU27_PREFIX) || template) && verifiesTemplate(key, template)) {
-        return {key: key.slice(), hex: toHex(key), verified: !!template}
+      if ((eq(prefix, TU27_PREFIX) || isEncryptedTemplate(template)) && verifiesTemplate(key, template)) {
+        return {key: key.slice(), hex: toHex(key), verified: isEncryptedTemplate(template)}
       }
     }
     throw Error('Could not locate TU27 key in decrypted image')
@@ -125,7 +129,7 @@ export function extractX360KeyFromXex(bytes, template = null) {
     const key = win.subarray(16, 48)
     if (eq(prefix, TU27_PREFIX) && verifiesTemplate(key, template)) {
       if (fileKey) fileKey.fill(0)
-      return {key: key.slice(), hex: toHex(key), verified: !!template}
+      return {key: key.slice(), hex: toHex(key), verified: isEncryptedTemplate(template)}
     }
   }
 

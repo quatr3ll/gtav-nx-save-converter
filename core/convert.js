@@ -115,7 +115,8 @@ function open(bytes, key, label) {
 
 export function convert({pcSave, template, pcKey, xKey, cleanup = true}) {
   const data = isPSIN(pcSave) ? pcSave : open(pcSave.subarray(0x108), pcKey, 'PC')
-  const pc = new Pso(data, true), xbox = new Pso(open(template, xKey, 'Xbox 360'))
+  const tplData = isPSIN(template) ? template : open(template, xKey, 'Xbox 360')
+  const pc = new Pso(data, true), xbox = new Pso(tplData)
   const {bytes, stats} = rebuild(pc, xbox)
   const output = new Pso(bytes)
   const fog = output.fog()

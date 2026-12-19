@@ -6,9 +6,12 @@ The page runs in English or Russian. [Инструкция на русском](
 
 The converter runs entirely in your browser. It has no backend, analytics,
 external libraries, CDN assets or build step. This repository contains no
-game files, saves or GTA V encryption keys. You can extract the Xbox 360 key
-automatically in-browser from your own `default.xex` (from `gtav-nx/data/game/`),
-and provide your PC key manually (or use a decrypted `PSIN` save).
+game binaries or GTA V encryption keys; a minimal decrypted Xbox 360 TU27
+schema/starter template (`assets/tu27-template.psin.gz`, 80 KiB) is bundled so
+you do not have to start a new game on Switch first. You can extract the
+Xbox 360 key automatically in-browser from your own `default.xex` (from
+`gtav-nx/data/game/`), and provide your PC key manually (or use a decrypted
+`PSIN` save).
 
 ## Before you start
 
@@ -17,21 +20,15 @@ and provide your PC key manually (or use a decrypted `PSIN` save).
 - On Windows, look under `Documents\Rockstar Games\GTA V\Profiles\<profile>\`
   for `SGTA500xx`. Some installations use [GTAV](https://support.rockstargames.com/articles/4YCEXeZHZXBkQuzdTJcqLB/rockstar-games-error-code-17)
   as the folder name. You can also use a decrypted PC PSO beginning with `PSIN`.
-- On Switch, start Story Mode in gtav-nx, let the game autosave and close it.
-  Copy the raw template file from the SD card.
-
-```text
-/switch/gtav-nx/data/user/<profile>/545408A7/00000001/SGTA50015/SGTA50015
-```
-
-Use the file inside the slot directory. The sibling `__thumbnail.png` is
-optional. A separate `.header` file or an entire Xbox container will not work as
-a template.
+- **Built-in TU27 template:** a clean TU27 template is bundled automatically, so
+  you do not need to copy `SGTA50015` from Switch. If you ever need a different
+  title update, expand **Use a custom Xbox 360 template** and drop your own
+  `SGTA50015` (raw encrypted or decrypted `PSIN`).
 
 ## Convert and install
 
-1. Drop the PC save and template into their respective panels. For a normal PC
-   save, check the detected mission, progress and date.
+1. Drop your PC / legacy Switch save (`SGTA500xx` or decrypted `PSIN`). Check
+   the detected mission, progress and date.
 2. For the **Xbox 360 key**, either drop `/switch/gtav-nx/data/game/default.xex`
    into the extractor box (runs locally in-browser in O(1) via AES-128-CBC and
    verifies `PSIN` against your template save) or paste 64 hex characters.
@@ -134,14 +131,12 @@ No repository secrets are needed.
 
 ## Инструкция на русском
 
-1. Сделайте резервную копию профиля Switch. В gtav-nx дождитесь автосохранения
-   и закройте игру. Скопируйте файл `00000001/SGTA50015/SGTA50015` из папки
-   `/switch/gtav-nx/data/user/<профиль>/545408A7/`.
-2. Выберите **RU**, перетащите сейв ПК (или старого порта Switch) и шаблон
-   `gtav-nx`. Для ключа Xbox 360 просто перетащите `default.xex` из папки
-   `/switch/gtav-nx/data/game/` (ключ извлечётся локально в браузере) либо введите
-   вручную; ключ ПК введите вручную (64 hex-символа) или используйте открытый
-   `PSIN`. Сохранение ключей в браузере по умолчанию выключено.
+1. Сделайте резервную копию профиля Switch (папка `/switch/gtav-nx/data/user/<профиль>/545408A7/`).
+   Шаблон Xbox 360 TU27 уже встроен — копировать `SGTA50015` со Switch не нужно.
+2. Выберите **Ru**, перетащите сейв ПК (или старого порта Switch). Для ключа
+   Xbox 360 просто перетащите `default.xex` из `/switch/gtav-nx/data/game/`
+   (ключ извлечётся локально в браузере) либо введите вручную; ключ ПК введите
+   вручную (64 hex-символа) или используйте открытый `PSIN`.
 3. Выберите свободный слот, проверьте окончание названия
    ` - ММ/ДД/ГГ ЧЧ:ММ:СС`. Для автосейва в воздухе оставьте очистку включённой.
    Нажмите **Конвертировать** и скачайте ZIP.

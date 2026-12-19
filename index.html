@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>GTA V Save Converter · gtav-nx</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -50,7 +50,7 @@
       <section class="panel">
         <div class="panel-head">
           <h2 data-t="filesHeading"></h2>
-          <span class="panel-meta">PSO · TU27</span>
+          <span class="panel-meta" id="tplBadge"></span>
         </div>
 
         <div class="drop-group">
@@ -64,21 +64,23 @@
             <span class="browse" data-t="browse"></span>
           </label>
           <div id="meta" class="meta-line" aria-live="polite"></div>
-
-          <label class="drop" for="xbox">
-            <input type="file" id="xbox">
-            <svg><use href="#file"/></svg>
-            <span class="drop-copy">
-              <strong data-t="dropX"></strong>
-              <small>SGTA50015</small>
-            </span>
-            <span class="browse" data-t="browse"></span>
-          </label>
         </div>
 
-        <details class="disclosure">
-          <summary data-t="where"></summary>
-          <p data-t="whereText"></p>
+        <details class="disclosure" id="tplDetails">
+          <summary data-t="customTpl"></summary>
+          <p data-t="customTplText"></p>
+          <div class="drop-group">
+            <label class="drop compact" for="xbox">
+              <input type="file" id="xbox">
+              <svg><use href="#file"/></svg>
+              <span class="drop-copy">
+                <strong data-t="dropX"></strong>
+                <small>SGTA50015 · PSIN</small>
+              </span>
+              <span class="browse" data-t="browse"></span>
+            </label>
+          </div>
+          <button type="button" id="removeTpl" class="text-btn remove-btn" data-t="removeTpl" hidden></button>
           <code>/switch/gtav-nx/data/user/&lt;profile&gt;/545408A7/00000001/SGTA50015/SGTA50015</code>
         </details>
       </section>

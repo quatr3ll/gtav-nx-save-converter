@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createCipheriv, randomBytes} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
 import {encryptECB, decryptECB, encryptCBC, decryptCBC, parseKey} from '../core/aes.js'
 import {Pso, joaatSigned, ascii, checksum} from '../core/pso.js'
 import {tile, tiledOffset} from '../core/convert.js'
@@ -103,4 +105,12 @@ test('XEX2 key extractor rejects invalid files and extracts from decrypted PE', 
   const extracted = extractX360KeyFromXex(img, fakeTemplate)
   assert.equal(extracted.hex, Buffer.from(fakeKey).toString('hex'))
   assert.equal(extracted.verified, true)
+})
+
+test('Built-in TU27 gzip template decompresses to a valid X360 PSO', () => {
+  const gz = readFileSync(new URL('../assets/tu27-template.psin.gz', import.meta.url))
+  const raw = new Uint8Array(gunzipSync(gz))
+  const pso = new Pso(raw)
+  assert.equal(pso.types.size, 414)
+  assert.equal(pso.fog().length, 16384)
 })

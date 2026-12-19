@@ -11,16 +11,21 @@ const strings = {
     'Migrate PC or legacy Switch Story Mode saves to Xbox 360 TU27 slots for gtav-nx',
     'Перенос сюжетных сейвов с ПК или старого порта Switch в слоты Xbox 360 TU27 для gtav-nx'
   ],
-  filesHeading: ['Save files', 'Файлы сохранений'],
+  filesHeading: ['Save file', 'Файл сохранения'],
   dropPc: ['PC or legacy Switch save', 'Сейв с ПК или старого порта Switch'],
-  dropX: ['gtav-nx template save', 'Шаблонный сейв gtav-nx'],
+  dropX: ['Custom gtav-nx template save', 'Свой шаблонный сейв gtav-nx'],
   browse: ['Choose', 'Выбрать'],
   change: ['Replace', 'Заменить'],
-  where: ['Where to find the template on Switch', 'Где взять шаблон на Switch'],
-  whereText: [
-    'Start Story Mode in gtav-nx, wait for the first autosave, close the game, and copy this file from your SD card.',
-    'Запустите сюжет в gtav-nx, дождитесь первого автосохранения, закройте игру и скопируйте этот файл с SD-карты.'
+  tplBuiltin: ['TU27 template built in', 'Шаблон TU27 встроен'],
+  tplCustom: ['Custom template', 'Свой шаблон'],
+  tplLoading: ['Loading TU27 template…', 'Загрузка шаблона TU27…'],
+  tplMissing: ['Template required', 'Нужен шаблон'],
+  customTpl: ['Use a custom Xbox 360 template (optional)', 'Использовать свой шаблон Xbox 360 (опционально)'],
+  customTplText: [
+    'A clean TU27 template is already built in. Only choose your own SGTA50015 if you need a different title update.',
+    'Чистый шаблон TU27 уже встроен. Выбирайте свой SGTA50015 только если нужна другая версия обновления.'
   ],
+  removeTpl: ['Use built-in TU27 template', 'Вернуть встроенный шаблон TU27'],
   keys: ['Encryption keys', 'Ключи шифрования'],
   pcKey: ['PC key', 'Ключ ПК'],
   xKey: ['Xbox 360 key', 'Ключ Xbox 360'],
@@ -72,7 +77,8 @@ const strings = {
   storyTag: ['Story Mode', 'Сюжет'],
   fogTag: ['128×128 Xenos', '128×128 Xenos'],
   explored: ['explored', 'открыто'],
-  missing: ['Choose a PC save and a gtav-nx template', 'Выберите сейв ПК и шаблон gtav-nx'],
+  missing: ['Choose a PC save to convert', 'Выберите сейв ПК для конвертации'],
+  missingTpl: ['Built-in template unavailable — choose a custom SGTA50015', 'Встроенный шаблон недоступен — выберите свой SGTA50015'],
   invalid: ['Title must include a valid date and time (127 UTF-16 units max)', 'Проверьте название, дату и время (до 127 символов UTF-16)'],
   failed: ['Conversion failed', 'Ошибка конвертации'],
   fileError: ['Invalid file format or size (16 MiB max)', 'Неверный формат или размер файла (до 16 МиБ)'],
@@ -99,9 +105,33 @@ const $ = id => document.getElementById(id)
 const files = {}, versions = {}
 const storageKey = 'gtav-nx.save.keys.v1'
 let lang = navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
-let result, resultFog, busy = false, info, storageMessage, xexStatus, error
+let result, resultFog, builtinTemplate = null, builtinFailed = false, busy = false, info, storageMessage, xexStatus, error
 const t = key => strings[key][lang === 'ru' ? 1 : 0]
 const downloadIds = ['zip', 'save', 'header']
+
+function activeTemplate() {
+  return files.xbox?.bytes || builtinTemplate
+}
+
+async function loadBuiltinTemplate() {
+  try {
+    const res = await fetch('./assets/tu27-template.psin.gz')
+    if (!res.ok) throw Error('HTTP ' + res.status)
+    const raw = new Uint8Array(await res.arrayBuffer())
+    if (raw[0] === 0x50 && raw[1] === 0x53 && raw[2] === 0x49 && raw[3] === 0x4e) {
+      builtinTemplate = raw
+    } else if (raw[0] === 0x1f && raw[1] === 0x8b && typeof DecompressionStream === 'function') {
+      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
+      builtinTemplate = new Uint8Array(await new Response(stream).arrayBuffer())
+    } else {
+      throw Error('Unsupported template encoding')
+    }
+  } catch {
+    builtinFailed = true
+    $('tplDetails').open = true
+  }
+  render()
+}
 
 function drawFog(fogBytes) {
   const canvas = $('fogCanvas')
@@ -178,7 +208,7 @@ function renderPreview() {
   if (result) {
     dot.classList.add('done')
     $('previewState').textContent = t('doneState')
-  } else if (files.pc && files.xbox) {
+  } else if (files.pc && activeTemplate()) {
     dot.classList.add('ready')
     $('previewState').textContent = t('readyState')
   } else {
@@ -213,6 +243,14 @@ function render() {
     zone.querySelector('.browse').textContent = t('change')
   }
   $('remove').hidden = !files.thumb
+  $('removeTpl').hidden = !files.xbox || !builtinTemplate
+  $('tplBadge').textContent = files.xbox
+    ? t('tplCustom')
+    : builtinTemplate
+      ? t('tplBuiltin')
+      : builtinFailed
+        ? t('tplMissing')
+        : t('tplLoading')
   $('meta').textContent = !info ? '' : info.plain ? t('plain') :
     [
       info.manual.replace(/ - .{17}$/, '').replace(/\s*\([\d.,]+%\)$/, ''),
@@ -349,7 +387,9 @@ function download(id, name, bytes, type = 'application/octet-stream') {
 }
 
 function run() {
-  if (!files.pc || !files.xbox) return error = {key: 'missing'}
+  if (!files.pc) return error = {key: 'missing'}
+  const template = activeTemplate()
+  if (!template) return error = {key: 'missingTpl'}
   for (const id of ['pcKey', 'xKey']) {
     const field = $(id)
     if (!field.disabled && !/^[a-f\d]{64}$/i.test(field.value.trim())) {
@@ -365,7 +405,7 @@ function run() {
     return error = {key: 'invalid'}
   }
   const {save, stats, fog} = convert({
-    pcSave: files.pc.bytes, template: files.xbox.bytes, cleanup: $('cleanup').checked,
+    pcSave: files.pc.bytes, template, cleanup: $('cleanup').checked,
     pcKey: info.plain ? null : parseKey($('pcKey').value.trim()), xKey: parseKey($('xKey').value.trim())
   })
   const header = makeHeader(slot, title)
@@ -402,6 +442,7 @@ for (const id of ['pc', 'xbox', 'thumb', 'xex']) {
 }
 for (const event of ['dragover', 'drop']) window.addEventListener(event, e => e.preventDefault())
 $('remove').onclick = () => load('thumb', null)
+$('removeTpl').onclick = () => load('xbox', null)
 for (const id of ['pcKey', 'xKey', 'slot', 'title', 'cleanup']) {
   $(id).oninput = () => {
     reset()
@@ -440,3 +481,4 @@ $('convert').onclick = async () => {
 }
 storage('load')
 render()
+loadBuiltinTemplate()
