@@ -43,7 +43,7 @@ jobs:
       - name: Stage only browser assets
         run: |
           mkdir -p _site/core
-          cp index.html style.css skyline.svg app.js _site/
+          cp index.html style.css app.js _site/
           cp core/{aes,builder,convert,output,pso,xex}.js _site/core/
       - uses: actions/upload-pages-artifact@v3
         with:

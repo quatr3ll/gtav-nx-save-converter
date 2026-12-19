@@ -119,9 +119,10 @@ export function convert({pcSave, template, pcKey, xKey, cleanup = true}) {
   const {bytes, stats} = rebuild(pc, xbox)
   const output = new Pso(bytes)
   const fog = output.fog()
+  const fogLinear = fog.slice()
   fog.set(tile(fog))
   stats.tiled = true
   if (cleanup) Object.assign(stats, sanitize(output))
   stats.hash = checksum(bytes, output.end, true)
-  return {save: encryptECB(bytes, xKey), stats}
+  return {save: encryptECB(bytes, xKey), stats, fog: fogLinear}
 }
