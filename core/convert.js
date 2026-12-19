@@ -1,0 +1,127 @@
+import {decryptECB, encryptECB} from './aes.js'
+import {Pso, SV, PED, SCRIPT, LIMIT, check, checksum, ascii} from './pso.js'
+import {rebuild} from './builder.js'
+
+export function tiledOffset(x, y, width = 128, pitch = 1) {
+  const bits = Math.log2(pitch)
+  const macro = ((x >>> 5) + (y >>> 5) * Math.ceil(width/32)) << (bits+7)
+  const micro = ((x & 7) + ((y & 6) << 2)) << bits
+  const a = macro + ((micro & ~15) << 1) + (micro & 15) + ((y & 8) << (3+bits)) + ((y & 1) << 4)
+  const bank = (((y & 8) >>> 2) + (x >>> 3)) & 3
+  return (((a & ~511) << 3) | ((a & 448) << 2) | (a & 63) | ((y & 16) << 7) | (bank << 6)) >>> bits
+}
+
+export function tile(bytes, reverse = false) {
+  check(bytes.length === 16384, 'Invalid fog map')
+  const out = new Uint8Array(bytes.length)
+  for (let i = 0; i < bytes.length; i++) {
+    const dest = tiledOffset(i & 127, i >>> 7)
+    if (reverse) out[i] = bytes[dest]
+    else out[dest] = bytes[i]
+  }
+  return out
+}
+
+const models = [0x0d7114c9, 0x9b22dbaf, 0x9b810fa2]
+const homes = [
+  [-813.603, 179.474, 71.153, 110],
+  [-28.221, -1454.437, 30.916, 274.348],
+  [-1771.802, 794.432, 138.421, 128.995]
+]
+const invalid = xyz => !xyz.every(Number.isFinite) || xyz.every(n => n === 0) || xyz[2] > 300
+
+function cleanContacts(file) {
+  const {at, size} = file.field(SCRIPT, 0x5da687e4)
+  const bytes = file.bytes.subarray(at, at+size)
+  const old = ascii('CELL_MP_A14PIC'), replacement = ascii('CELL_MP_329')
+  let count = 0
+  for (let i = 0; i+old.length < size; i++) {
+    if (bytes[i] !== old[0] || bytes[i+old.length] !== 0) continue
+    if (old.every((n,j) => bytes[i+j] === n)) {
+      bytes.fill(0, i, i+old.length)
+      bytes.set(replacement, i)
+      count++
+    }
+  }
+  return count
+}
+
+export function sanitize(file) {
+  const {d} = file
+  const pos = (min, ...path) => {
+    const f = file.field(...path)
+    check(f.size >= min, 'Incompatible TU27 field')
+    return f.at
+  }
+  const script = (...path) => pos(4, SCRIPT, ...path)
+  const state = id => script(0x622852c8, id)
+  // Script vectors are nested structures of individual float fields.
+  const floats = (path, count) => {
+    const {at, m} = file.field(SCRIPT, ...path)
+    check(m.type === 12 && !m.sub)
+    const fields = [...file.type(m.ref).fields.values()].sort((a,b) => a.offset-b.offset)
+    check(fields.length >= count && fields.slice(0,count).every(f => f.type === 7))
+    return fields.slice(0,count).map(f => at+f.offset)
+  }
+  const coords = floats([0x622852c8,0x821daf29], 9)
+  const heading = floats([0x622852c8,0xa19e1606], 3)
+  const velocity = floats([0x622852c8,0xe19673f0], 9)
+  const house = floats([0x5839924f], 4)
+  const active = models.indexOf(file.u32(pos(4, PED, 0x55f7497a)))
+  const sv = pos(12, SV, 0x3bfbbda9), ped = pos(12, PED, 0x0c928991)
+  const ground = [0,4,8].map(delta => d.getFloat32(sv+delta))
+  const angle = d.getFloat32(pos(4, SV, 0x9637b599))
+  const air = pos(1, PED, 0x179fa3f6)
+  const bad = models.map((_,i) => invalid(coords.slice(i*3,i*3+3).map(o => d.getFloat32(o))))
+  const repair = !!d.getUint8(air) || Math.abs(d.getFloat32(ped+8)-ground[2]) > 20 ||
+    bad.some(Boolean) || !file.u32(state(0xa67e710f))
+  const contacts = cleanContacts(file)
+  if (!repair) return {active, contacts, repaired: false}
+  check(active >= 0, 'Unknown player model')
+  check(ground.every(Number.isFinite) && ground.some(n => n !== 0) && Number.isFinite(angle),
+    'Missing ground position')
+  d.setUint8(pos(1, SV, 0xf8d002c2), 1)
+  d.setInt32(pos(4, SV, 0x5acd5c38), 1)
+  ground.forEach((v,i) => d.setFloat32(ped+4*i, v))
+  d.setUint8(air, 0)
+  const props = file.field(PED, 0xb74c2477)
+  file.bytes.fill(0, props.at, props.at+props.size)
+  for (let i = 0; i < 3; i++) {
+    if (active !== i && !bad[i]) continue
+    const xyzh = active === i ? [...ground, angle] : homes[i]
+    for (let j = 0; j < 3; j++) d.setFloat32(coords[3*i+j], xyzh[j])
+    d.setFloat32(heading[i], xyzh[3])
+  }
+  velocity.forEach(o => d.setFloat32(o, 0))
+  d.setInt32(state(0xa67e710f), 1)
+  d.setInt32(state(0x5888c408), 2)
+  d.setInt32(state(0x961f1ebc), 1)
+  for (const flag of [0x23badbe9, 0x6e8ca1bd]) d.setInt32(script(0x83b9ca30, flag), 0)
+  house.forEach((o,i) => d.setFloat32(o, [...ground,angle][i]))
+  const sentinel = script(0xbebe065d)
+  if (d.getInt32(sentinel) === -1) d.setInt32(sentinel, 0)
+  return {active, contacts, repaired: true}
+}
+
+export const isPSIN = bytes => String.fromCharCode(...bytes.subarray(0,4)) === 'PSIN'
+
+function open(bytes, key, label) {
+  check(bytes.length && bytes.length <= LIMIT && bytes.length % 16 === 0, label+' size')
+  check(key?.length === 32, label+' key')
+  const plain = decryptECB(bytes, key)
+  check(isPSIN(plain), label+' key / PSIN')
+  return plain
+}
+
+export function convert({pcSave, template, pcKey, xKey, cleanup = true}) {
+  const data = isPSIN(pcSave) ? pcSave : open(pcSave.subarray(0x108), pcKey, 'PC')
+  const pc = new Pso(data, true), xbox = new Pso(open(template, xKey, 'Xbox 360'))
+  const {bytes, stats} = rebuild(pc, xbox)
+  const output = new Pso(bytes)
+  const fog = output.fog()
+  fog.set(tile(fog))
+  stats.tiled = true
+  if (cleanup) Object.assign(stats, sanitize(output))
+  stats.hash = checksum(bytes, output.end, true)
+  return {save: encryptECB(bytes, xKey), stats}
+}

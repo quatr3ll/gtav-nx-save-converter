@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>GTA V Save Converter · gtav-nx</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="transfer" viewBox="0 0 24 24"><path d="M3 8h17l-5-5M21 16H4l5 5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 5 5 3-3 4 4"/><circle cx="15" cy="8" r="1"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 19v2h16v-2"/></symbol>
+</svg>
+<header><div class="wrap top">
+  <div class="brand"><svg><use href="#transfer"/></svg>gtav-nx</div>
+  <div class="privacy"><svg><use href="#lock"/></svg><span data-t="privacy"></span></div>
+  <div class="lang"><button lang="en">EN</button><button lang="ru">RU</button></div>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <h1 data-t="title"></h1>
+    <div class="route">PC <svg><use href="#arrow"/></svg> Xbox 360 TU27 <span>/</span> Nintendo Switch</div>
+  </div>
+  <div class="columns">
+    <div class="stack">
+      <section>
+        <h2><b>01</b><span data-t="pc"></span></h2>
+        <label class="drop" for="pc">
+          <input type="file" id="pc">
+          <svg><use href="#upload"/></svg>
+          <span><strong data-t="dropPc"></strong><small>SGTA500xx · PSIN</small></span>
+          <span class="browse" data-t="browse"></span>
+        </label>
+        <div id="meta" aria-live="polite"></div>
+      </section>
+      <section>
+        <h2><b>02</b><span data-t="xbox"></span></h2>
+        <label class="drop" for="xbox">
+          <input type="file" id="xbox">
+          <svg><use href="#upload"/></svg>
+          <span><strong data-t="dropX"></strong><small>SGTA50015</small></span>
+          <span class="browse" data-t="browse"></span>
+        </label>
+        <details><summary data-t="where"></summary><p data-t="whereText"></p>
+          <code>/switch/gtav-nx/data/user/&lt;profile&gt;/545408A7/00000001/SGTA50015/SGTA50015</code>
+        </details>
+      </section>
+      <section>
+        <h2><b>03</b><span data-t="keys"></span></h2>
+        <label for="pcKey" data-t="pcKey"></label>
+        <input id="pcKey" class="key" type="password" autocomplete="off" spellcheck="false">
+        <label for="xKey" data-t="xKey"></label>
+        <input id="xKey" class="key" type="password" autocomplete="off" spellcheck="false">
+        <div class="row">
+          <label><input id="remember" type="checkbox"><span data-t="remember"></span></label>
+          <button class="link" id="clear" data-t="clear"></button>
+        </div>
+        <p id="storage" role="status"></p>
+      </section>
+    </div>
+    <div class="stack">
+      <section>
+        <h2><b>04</b><span data-t="output"></span></h2>
+        <label for="slot" data-t="slot"></label>
+        <select id="slot"></select>
+        <label for="title" data-t="labelTitle"></label>
+        <input id="title" type="text" autocomplete="off" aria-describedby="hint">
+        <p id="hint" data-t="hint"></p>
+        <label class="check"><input type="checkbox" id="cleanup" checked><span data-t="cleanup"></span></label>
+        <p class="detail" data-t="cleanupText"></p>
+        <label class="drop mini" for="thumb">
+          <input type="file" accept="image/png" id="thumb">
+          <svg><use href="#image"/></svg><span><strong data-t="thumb"></strong><small>__thumbnail.png</small></span>
+          <span class="browse" data-t="add"></span>
+        </label>
+        <button id="remove" class="link" data-t="remove" hidden></button>
+      </section>
+      <section class="finish">
+        <h2><b>05</b><span data-t="finish"></span></h2>
+        <button id="convert"><svg><use href="#transfer"/></svg><span data-t="convert"></span></button>
+        <div id="message" role="status"></div>
+        <div id="result" hidden>
+          <a id="zip"><svg><use href="#down"/></svg><span data-t="zip"></span></a>
+          <div class="links"><a id="save"></a><a id="header"></a></div>
+          <pre id="log"></pre>
+        </div>
+        <details id="install"><summary data-t="install"></summary>
+          <p data-t="backup"></p>
+          <code>/switch/gtav-nx/data/user/&lt;profile&gt;/545408A7/</code>
+          <p data-t="load"></p>
+        </details>
+      </section>
+    </div>
+  </div>
+  <footer>GTA V &nbsp; / &nbsp; gtav-nx 0.2.0 <span data-t="footer"></span></footer>
+</main>
+</body>
+</html>

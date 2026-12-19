@@ -1,0 +1,115 @@
+:root {
+  --accent:#b1f982;
+  --muted:#9ba8a2;
+  --line:#2b3430;
+  --error:#ffa692;
+  --mono:ui-monospace, "Cascadia Code", "Liberation Mono", monospace;
+  background:#0b100e;
+  color:#f3f6f3;
+  font:15px/1.45 system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body,h1,h2,p,pre {margin:0}
+[hidden], .icons, :is(#meta,#message,#storage):empty {display:none}
+svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap {width:min(1080px,92%);margin:auto}
+header {border-bottom:1px solid #ffffff12}
+.top,.brand,.privacy,.lang,.row,.route,h2,.drop,.check,.row label,#convert,#zip,.links,footer {
+  display:flex;align-items:center
+}
+.top {min-height:66px;gap:30px}
+.brand {font-size:21px;font-weight:750;letter-spacing:-.8px;gap:10px}
+.brand svg {width:33px;height:33px;background:var(--accent);padding:5px;border-radius:9px;color:#11200d;stroke-width:2.5}
+.privacy {margin-left:auto;font-size:13px;color:#c3cdc7;gap:7px}
+.privacy svg {width:16px;color:var(--accent)}
+.lang {padding:3px;border-radius:9px;border:1px solid var(--line);background:#0f1512}
+button,a,.browse,summary {font:inherit;cursor:pointer;text-decoration:none}
+button {border:none;background:none;padding:0;color:inherit}
+.lang button {font:600 12px var(--mono);color:var(--muted);padding:6px 10px;border-radius:6px}
+.lang [aria-pressed=true] {background:#2a352e;color:var(--accent)}
+.hero {
+  min-height:164px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+  background:url(./skyline.svg) right bottom / auto 100% no-repeat
+}
+h1 {font-size:clamp(34px,4.3vw,53px);letter-spacing:-.055em;line-height:1.08;font-weight:740}
+:lang(ru) h1 {font-size:clamp(31px,3.7vw,46px)}
+.route {font:14px var(--mono);gap:11px;color:#d7e2da}
+.route svg {color:var(--accent);width:24px}
+.route span {color:#63726a}
+.columns {display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stack {display:flex;flex-direction:column;gap:16px;min-width:0}
+section {border:1px solid var(--line);background:#131916;border-radius:16px;padding:22px 24px}
+h2 {font-size:19px;line-height:1.25;letter-spacing:-.035em;gap:11px;margin-bottom:18px}
+h2 b {font:600 13px var(--mono);color:var(--accent);background:#23331f;border:1px solid #36472f;padding:5px 7px;border-radius:7px}
+.drop {border:1px dashed #48574e;background:#101612;padding:19px;gap:15px;border-radius:11px;cursor:pointer;position:relative}
+.drop svg {width:25px;height:25px;color:var(--accent)}
+.drop span:first-of-type {min-width:0;overflow-wrap:anywhere}
+.drop strong,.drop small {display:block}
+.drop small {color:var(--muted);font:12px var(--mono);margin-top:4px}
+.drop strong {font-size:14px;font-weight:550}
+.drop:hover,.drop.over,.drop.ready {border-color:#80b368;background:#182416}
+.drop input {position:absolute;opacity:0;width:1px;height:1px}
+.browse,.links a {background:#212b25;border:1px solid #37443b;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:550}
+.browse {margin-left:auto}
+p,#meta,details,#message,#log,footer {font-size:13px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+summary {color:#bbc9bf;list-style:none;width:fit-content}
+summary::-webkit-details-marker {display:none}
+summary::before {content:'›';display:inline-block;color:var(--accent);font-size:18px;margin-right:9px;line-height:1;vertical-align:-1px}
+details[open] summary::before {transform:rotate(90deg)}
+code {display:block;background:#0b100e;padding:9px 11px;border-radius:6px;font:12px/1.5 var(--mono);margin-top:8px;color:#c6d5cb}
+label:not(.drop) {font-size:14px;font-weight:500}
+section > label:not(.drop,.check) {display:block;margin:15px 0 7px}
+.key,select,#title {width:100%;background:#0d120f;color:inherit;border:1px solid #36413b;border-radius:8px;min-height:43px;padding:9px 12px;font:14px system-ui,sans-serif}
+.key,select {font:14px var(--mono)}
+::placeholder {color:#85918a}
+:disabled {opacity:.65}
+:focus-visible,.drop:focus-within {outline:2px solid var(--accent);outline-offset:3px}
+[aria-invalid=true] {border-color:var(--error)!important}
+#title[aria-invalid=true]+p,.error,#message {color:var(--error)}
+.row,.check,.mini {margin-top:19px}
+.row,footer {justify-content:space-between;flex-wrap:wrap;gap:10px}
+.row label,.check {gap:10px}
+.check {align-items:flex-start}
+input[type=checkbox] {margin:2px 0 0;width:16px;height:16px;accent-color:var(--accent);flex:none;cursor:pointer}
+.detail {padding-left:26px;margin-top:5px}
+.mini {padding:13px 16px}
+.mini svg {width:21px;color:var(--muted)}
+.link {font-size:13px;color:#c1d1c7;text-decoration:underline;text-underline-offset:3px}
+#remove {margin-top:10px}
+a:hover,.link:hover,summary:hover {color:var(--accent)}
+#convert,#zip {justify-content:center;gap:10px;width:100%;min-height:48px;background:var(--accent);border-radius:9px;font-weight:700;color:#0c190a}
+#convert:hover,#zip:hover {background:#c9ffa4}
+#convert:disabled {cursor:progress}
+.finish details {border-top:1px solid var(--line);margin-top:19px;padding-top:16px}
+.links {gap:10px;flex-wrap:wrap;margin:12px 0}
+.links a {flex:1;text-align:center;color:#dbebdc;font:13px var(--mono)}
+.links a:hover {border-color:var(--accent)}
+#log {color:#b7e4ae;background:#0b100e;white-space:pre-wrap;line-height:1.7;border-radius:9px;padding:14px}
+#meta {white-space:pre-line;color:#cbebbe}
+footer {margin:28px 0;padding-top:18px;border-top:1px solid var(--line);font-size:12px}
+@media (max-width:1050px) {
+  .hero {background-size:54% auto;min-height:145px}
+  .columns {gap:14px}
+  section {padding:19px}
+  .drop {padding:14px;gap:11px}
+}
+@media (max-width:800px) {
+  .wrap {width:min(94%,590px)}
+  .columns {grid-template-columns:1fr}
+  .top {flex-wrap:wrap;gap:11px;padding:14px 0}
+  .lang {margin-left:auto}
+  .privacy {order:3;margin:0;width:100%;font-size:12px}
+  .hero {background-size:315px auto;min-height:165px;justify-content:flex-start;padding-top:18px;gap:6px}
+  .route {font-size:12px;gap:7px}
+  h1,:lang(ru) h1 {font-size:clamp(25px,7.4vw,36px)}
+  .stack {gap:14px}
+}
+@media (max-width:440px) {
+  section {padding:17px 15px}
+  .drop {padding:14px 10px;gap:9px}
+  .drop strong,.browse {font-size:12px}
+  .browse {padding:6px 9px}
+  .drop svg {width:19px}
+  h2 {font-size:17px}
+  .route {font-size:11px;gap:5px}
+}
