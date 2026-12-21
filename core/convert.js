@@ -46,6 +46,84 @@ function cleanContacts(file) {
   return count
 }
 
+const EMAIL = 0xc4fde8f6
+const EMAIL_INBOXES = 0x336afbb9
+const EMAIL_DYNAMIC = 0x7a636668
+const EMAIL_STATIC = 0x965bd1c3
+const EMAIL_STATIC_115 = 0x2bb37008
+const EMAIL_THREAD_MSGS = 0xbc33da86
+const EMAIL_THREAD_MSG0 = 0x0d40abe6
+const EMAIL_DYN_ID = 0x5f78e65a
+const EMAIL_CHARS = [0x4861bd2a, 0x33cb8e8e, 0x75ad957d]
+const EMAIL_COUNT = 0x634952da
+const EMAIL_ARRAYS = [
+  0xb095ed72, // message index within thread
+  0x7ec809d7, // thread id
+  0xcc37a4b9, // response flags
+  0x9a32c0ac, // extra data
+  0x108cad66, // read flag
+  0xdecac9e3  // is dynamic thread
+]
+
+// Fix PC->TU27 email schema mismatches in CScriptSaveData:
+// 1. PC has 122 static threads (0..121) while Xbox 360 TU27 only has 116 (0..115).
+// 2. Dynamic thread IDs are monotonic (EMIDGENRT), so match against stored .f_1 IDs, not array length.
+// 3. TU27 EMS_115 maps to runtime message 250 (saved as id + 1 = 251); PC stores 271 (runtime 270, OOB in TU27).
+export function sanitizeEmailInbox(file) {
+  const {d} = file
+  const staticCount = file.type(file.field(SCRIPT, EMAIL, EMAIL_STATIC).m.ref).fields.size
+  const dynField = file.field(SCRIPT, EMAIL, EMAIL_DYNAMIC)
+  const dynIds = new Set()
+  for (const dm of file.type(dynField.m.ref).fields.values()) {
+    const idField = file.type(dm.ref).fields.get(EMAIL_DYN_ID)
+    if (!idField) continue
+    const id = d.getInt32(dynField.at + dm.offset + idField.offset)
+    if (id > 0) dynIds.add(id)
+  }
+  let removed = 0
+  const ems115Msg0 = file.field(SCRIPT, EMAIL, EMAIL_STATIC, EMAIL_STATIC_115, EMAIL_THREAD_MSGS, EMAIL_THREAD_MSG0).at
+  if (d.getInt32(ems115Msg0) === 271) {
+    d.setInt32(ems115Msg0, 251)
+    removed++
+  }
+  for (const ch of EMAIL_CHARS) {
+    const countAt = file.field(SCRIPT, EMAIL, EMAIL_INBOXES, ch, EMAIL_COUNT).at
+    const count = d.getInt32(countAt)
+    if (count <= 0) continue
+    const arrays = EMAIL_ARRAYS.map(hash => {
+      const {at, size} = file.field(SCRIPT, EMAIL, EMAIL_INBOXES, ch, hash)
+      const cap = d.getInt32(at)
+      check(cap === 16 && size >= 4 + cap * 4, 'Unexpected email inbox array layout')
+      return at + 4
+    })
+    const cap = 16
+    const n = Math.min(count, cap)
+    const start = count > cap ? count % cap : 0
+    const kept = []
+    let dropped = 0
+    for (let k = 0; k < n; k++) {
+      const slot = (start + k) % cap
+      const vals = arrays.map(base => d.getInt32(base + slot * 4))
+      const threadId = vals[1]
+      const isDynamic = vals[5]
+      const valid = isDynamic
+        ? dynIds.has(threadId)
+        : threadId >= 0 && threadId < staticCount
+      if (valid) kept.push(vals)
+      else dropped++
+    }
+    if (!dropped) continue
+    for (let a = 0; a < arrays.length; a++) {
+      for (let i = 0; i < cap; i++) {
+        d.setInt32(arrays[a] + i * 4, i < kept.length ? kept[i][a] : 0)
+      }
+    }
+    d.setInt32(countAt, kept.length)
+    removed += dropped
+  }
+  return removed
+}
+
 export function sanitize(file) {
   const {d} = file
   const pos = (min, ...path) => {
@@ -124,6 +202,7 @@ export function convert({pcSave, template, pcKey, xKey, cleanup = true}) {
   fog.set(tile(fog))
   stats.tiled = true
   if (cleanup) Object.assign(stats, sanitize(output))
+  stats.emailsRemoved = sanitizeEmailInbox(output)
   stats.hash = checksum(bytes, output.end, true)
   return {save: encryptECB(bytes, xKey), stats, fog: fogLinear}
 }

@@ -4,8 +4,8 @@ import {createCipheriv, randomBytes} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {encryptECB, decryptECB, encryptCBC, decryptCBC, parseKey} from '../core/aes.js'
-import {Pso, joaatSigned, ascii, checksum} from '../core/pso.js'
-import {tile, tiledOffset} from '../core/convert.js'
+import {Pso, SCRIPT, joaatSigned, ascii, checksum} from '../core/pso.js'
+import {tile, tiledOffset, sanitizeEmailInbox} from '../core/convert.js'
 import {metadata, makeHeader, validTitle, makeZip, crc32} from '../core/output.js'
 import {extractX360KeyFromXex} from '../core/xex.js'
 
@@ -113,4 +113,63 @@ test('Built-in TU27 gzip template decompresses to a valid X360 PSO', () => {
   const pso = new Pso(raw)
   assert.equal(pso.types.size, 414)
   assert.equal(pso.fog().length, 16384)
+})
+
+test('sanitizeEmailInbox drops out-of-range TU27 static thread IDs and preserves ring order', () => {
+  const gz = readFileSync(new URL('../assets/tu27-template.psin.gz', import.meta.url))
+  const orig = new Uint8Array(gunzipSync(gz))
+  const clean = new Pso(orig.slice())
+  assert.equal(sanitizeEmailInbox(clean), 0)
+  assert.ok(Buffer.from(clean.bytes).equals(orig))
+
+  const pso = new Pso(orig.slice())
+  const {d} = pso
+  const email = 0xc4fde8f6, inboxes = 0x336afbb9, franklin = 0x33cb8e8e
+  const countAt = pso.field(SCRIPT, email, inboxes, franklin, 0x634952da).at
+  const arr = [0xb095ed72, 0x7ec809d7, 0xcc37a4b9, 0x9a32c0ac, 0x108cad66, 0xdecac9e3]
+    .map(h => pso.field(SCRIPT, email, inboxes, franklin, h).at + 4)
+
+  // Set monotonic dynamic thread ID 42 (>= array length 7) in slot 0, and PC-only EMS_115 message ID 271.
+  const dynField = pso.field(SCRIPT, email, 0x7a636668)
+  const firstDyn = [...pso.type(dynField.m.ref).fields.values()][0]
+  const dynIdField = pso.type(firstDyn.ref).fields.get(0x5f78e65a)
+  d.setInt32(dynField.at + firstDyn.offset + dynIdField.offset, 42)
+  const ems115Msg0 = pso.field(SCRIPT, email, 0x965bd1c3, 0x2bb37008, 0xbc33da86, 0x0d40abe6).at
+  d.setInt32(ems115Msg0, 271)
+
+  // Simulate wrapped ring buffer (count = 20, oldest at slot 4, newest at slot 3)
+  // with PC-only static thread 116 at slot 15, valid monotonic dynamic thread 42 at slot 11, and missing dynamic thread 99 at slot 10.
+  d.setInt32(countAt, 20)
+  for (let i = 0; i < 16; i++) {
+    const isBadStatic = i === 15
+    const isGoodDyn = i === 11
+    const isBadDyn = i === 10
+    d.setInt32(arr[0] + i * 4, i)
+    d.setInt32(arr[1] + i * 4, isBadStatic ? 116 : (isGoodDyn ? 42 : (isBadDyn ? 99 : i)))
+    d.setInt32(arr[2] + i * 4, 0)
+    d.setInt32(arr[3] + i * 4, i + 100)
+    d.setInt32(arr[4] + i * 4, i === 9 ? 1 : 0)
+    d.setInt32(arr[5] + i * 4, (isGoodDyn || isBadDyn) ? 1 : 0)
+  }
+
+  assert.equal(sanitizeEmailInbox(pso), 3)
+  assert.equal(d.getInt32(ems115Msg0), 251)
+  assert.equal(d.getInt32(countAt), 14)
+  const expectedOrder = [4,5,6,7,8,9,11,12,13,14,0,1,2,3]
+  for (let i = 0; i < 14; i++) {
+    const slot = expectedOrder[i]
+    assert.equal(d.getInt32(arr[0] + i * 4), slot)
+    assert.equal(d.getInt32(arr[1] + i * 4), slot === 11 ? 42 : slot)
+    assert.equal(d.getInt32(arr[3] + i * 4), slot + 100)
+    assert.equal(d.getInt32(arr[4] + i * 4), slot === 9 ? 1 : 0)
+    assert.equal(d.getInt32(arr[5] + i * 4), slot === 11 ? 1 : 0)
+  }
+  for (let a = 0; a < 6; a++) {
+    assert.equal(d.getInt32(arr[a] + 14 * 4), 0)
+    assert.equal(d.getInt32(arr[a] + 15 * 4), 0)
+  }
+  // Idempotent on second call.
+  const once = pso.bytes.slice()
+  assert.equal(sanitizeEmailInbox(pso), 0)
+  assert.ok(Buffer.from(pso.bytes).equals(once))
 })
