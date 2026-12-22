@@ -1,6 +1,6 @@
 import {parseKey} from './core/aes.js'
 import {LIMIT, hex} from './core/pso.js'
-import {convert} from './core/convert.js'
+import {convert, repair, isPSIN} from './core/convert.js'
 import {slots, metadata, validTitle, makeHeader, makeZip} from './core/output.js'
 import {XEX_LIMIT, extractX360KeyFromXex} from './core/xex.js'
 
@@ -127,6 +127,40 @@ const strings = {
   filtered: ['Mods filtered', 'Модов отсеяно'],
   fog: ['Fog tiled', 'Карта переложена'],
   repair: ['Ground restored', 'Позиция на земле'],
+  modeConvert: ['Convert PC → Switch', 'Конвертер ПК → Switch'],
+  modeRepair: ['Repair Switch save', 'Починка сейва Switch'],
+  repairTitle: ['GTA V Save Repair', 'Починка сейвов GTA V'],
+  repairSubtitle: [
+    'Apply the latest TU27 fixes (email inbox, contact tags, optional ground restore) to an existing gtav-nx save without losing progress',
+    'Применить свежие фиксы TU27 (почта, контакты, опционально позиция на земле) к уже наигранному сейву gtav-nx без потери прогресса'
+  ],
+  dropRepair: ['Drop Switch (gtav-nx) save', 'Перетащите сейв Switch (gtav-nx)'],
+  repairBtn: ['Repair save', 'Починить сейв'],
+  repairBusy: ['Repairing…', 'Починка…'],
+  repairDone: ['Repaired', 'Исправлено'],
+  repairReady: ['Ready to repair', 'Готово к починке'],
+  downloadRepaired: ['Download repaired save', 'Скачать исправленный сейв'],
+  fixGround: ['Restore ground position if stuck/airborne', 'Вернуть на землю (если персонаж застрял в воздухе)'],
+  fixGroundText: [
+    'Leave unchecked for normal saves; enable only if the character spawns falling or under the map',
+    'Для обычных сейвов оставьте выключенным; включайте, только если герой спавнится в воздухе или под картой'
+  ],
+  repairBadge: ['TU27 · in-place', 'TU27 · на месте'],
+  repairStep2: [
+    'Open /switch/gtav-nx/data/user/<profile>/545408A7/00000001/<slot>/ and back up the file first.',
+    'Откройте /switch/gtav-nx/data/user/<профиль>/545408A7/00000001/<слот>/ и сначала сделайте бэкап файла.'
+  ],
+  repairStep3: [
+    'Replace <slot> (e.g. SGTA50000) with the downloaded file. Your .header and thumbnail stay untouched.',
+    'Замените файл <слот> (например, SGTA50000) скачанным файлом. Ваши .header и миниатюра останутся нетронутыми.'
+  ],
+  repairMissing: ['Choose a Switch save to repair', 'Выберите сейв Switch для починки'],
+  repairFailed: ['Repair failed', 'Ошибка починки'],
+  emails: ['Emails fixed', 'Почта исправлена'],
+  noIssues: ['No issues found · CHKS refreshed', 'Проблем не найдено · CHKS обновлён'],
+  groundSkipped: ['Ground check skipped', 'Проверка позиции пропущена'],
+  switchSave: ['Switch TU27 save', 'Сейв Switch TU27'],
+  plainRepair: ['Decrypted PSIN · Xbox 360 key needed to re-encrypt', 'Открытый PSIN · ключ Xbox 360 нужен для шифрования'],
   contacts: ['Contacts fixed', 'Контактов исправлено'],
   off: ['Cleanup skipped', 'Очистка выключена'],
   unchanged: ['Ground unchanged', 'Позиция без изменений']
@@ -142,6 +176,7 @@ const $ = id => document.getElementById(id)
 const files = {}, versions = {}
 const storageKey = 'gtav-nx.save.keys.v1'
 let lang = navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
+let mode = 'convert'
 let result, resultFog, builtinTemplate = null, builtinFailed = false, busy = false, info, storageMessage, xexStatus, error
 const t = key => strings[key][lang === 'ru' ? 1 : 0]
 const downloadIds = ['zip', 'save', 'header']
@@ -154,9 +189,9 @@ function activeTemplate() {
 function missingParts() {
   const list = []
   if (!files.pc) list.push(t('needSave'))
-  if (builtinFailed && !files.xbox) list.push(t('needTpl'))
+  if (mode === 'convert' && builtinFailed && !files.xbox) list.push(t('needTpl'))
   if (!isHexKey($('xKey').value)) list.push(t('needXKey'))
-  if (!info?.plain && !isHexKey($('pcKey').value)) list.push(t('needPcKey'))
+  if (mode === 'convert' && !info?.plain && !isHexKey($('pcKey').value)) list.push(t('needPcKey'))
   return list
 }
 
@@ -237,14 +272,16 @@ function renderPreview(missing) {
   const slot = $('slot').value || 'SGTA50000'
   $('previewSlot').textContent = slot
 
-  const rawTitle = $('title').value.trim()
-  const cleanName = rawTitle
-    ? rawTitle.replace(/ - .{17}$/, '').replace(/\s*\([\d.,]+%\)$/, '')
-    : (info?.plain ? 'PSIN' : t('emptyTitle'))
+  const rawTitle = mode === 'repair' ? '' : $('title').value.trim()
+  const cleanName = mode === 'repair'
+    ? (files.pc?.name || t('emptyTitle'))
+    : (rawTitle
+      ? rawTitle.replace(/ - .{17}$/, '').replace(/\s*\([\d.,]+%\)$/, '')
+      : (info?.plain ? 'PSIN' : t('emptyTitle')))
   $('previewTitle').textContent = cleanName || t('emptyTitle')
 
-  const progress = info?.progress || (rawTitle.match(/\(([\d.,]+%)\)/)?.[1]) || '—'
-  const date = rawTitle.match(/ - (\d{2}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2})$/)?.[1] || info?.date || '—'
+  const progress = mode === 'repair' ? 'TU27' : (info?.progress || (rawTitle.match(/\(([\d.,]+%)\)/)?.[1]) || '—')
+  const date = mode === 'repair' ? (files.pc ? Math.ceil(files.pc.bytes.length / 1024) + ' KiB' : '—') : (rawTitle.match(/ - (\d{2}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2})$/)?.[1] || info?.date || '—')
   $('previewProgress').textContent = progress
   $('previewDate').textContent = date
 
@@ -252,10 +289,10 @@ function renderPreview(missing) {
   dot.classList.remove('ready', 'done')
   if (result) {
     dot.classList.add('done')
-    $('previewState').textContent = t('doneState')
+    $('previewState').textContent = t(mode === 'repair' ? 'repairDone' : 'doneState')
   } else if (!missing.length) {
     dot.classList.add('ready')
-    $('previewState').textContent = t('readyState')
+    $('previewState').textContent = t(mode === 'repair' ? 'repairReady' : 'readyState')
   } else {
     $('previewState').textContent = t('waiting')
   }
@@ -278,9 +315,20 @@ function renderPreview(missing) {
 
 function render() {
   document.documentElement.lang = lang
-  document.title = t('title') + ' · gtav-nx'
+  document.title = t(mode === 'repair' ? 'repairTitle' : 'title') + ' · gtav-nx'
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
   for (const el of document.querySelectorAll('.lang button')) el.setAttribute('aria-pressed', el.lang === lang)
+  for (const el of document.querySelectorAll('.mode-tabs button')) el.setAttribute('aria-selected', el.dataset.mode === mode)
+  const isRepair = mode === 'repair'
+  document.querySelector('h1').textContent = t(isRepair ? 'repairTitle' : 'title')
+  document.querySelector('.subtitle').textContent = t(isRepair ? 'repairSubtitle' : 'subtitle')
+  $('pcKeyField').hidden = isRepair
+  $('advanced').hidden = isRepair
+  $('repairOpts').hidden = !isRepair
+  $('installConvert').hidden = isRepair
+  $('installRepair').hidden = !isRepair
+  $('secondaryLinks').hidden = isRepair
+  if (!files.pc) $('pc').parentElement.querySelector('strong').textContent = t(isRepair ? 'dropRepair' : 'dropPc')
   for (const [id, file] of Object.entries(files)) {
     const zone = $(id).parentElement
     zone.querySelector('strong').textContent = file.name
@@ -289,19 +337,23 @@ function render() {
   }
   $('remove').hidden = !files.thumb
   $('removeTpl').hidden = !files.xbox || !builtinTemplate
-  $('tplBadge').textContent = files.xbox
-    ? t('tplCustom')
-    : builtinTemplate
-      ? t('tplBuiltin')
-      : builtinFailed
-        ? t('tplMissing')
-        : t('tplLoading')
-  $('meta').textContent = !info ? '' : info.plain ? t('plain') :
+  $('tplBadge').textContent = isRepair
+    ? t('repairBadge')
+    : files.xbox
+      ? t('tplCustom')
+      : builtinTemplate
+        ? t('tplBuiltin')
+        : builtinFailed
+          ? t('tplMissing')
+          : t('tplLoading')
+  $('meta').textContent = !info ? '' : isRepair
+    ? t(info.plain ? 'plainRepair' : 'switchSave')
+    : info.plain ? t('plain') :
     [
       info.manual.replace(/ - .{17}$/, '').replace(/\s*\([\d.,]+%\)$/, ''),
       [t(info.auto ? 'auto' : 'manual'), info.progress, info.date].filter(Boolean).join(' · ')
     ].filter(Boolean).join(' — ')
-  $('pcKey').disabled = !!info?.plain
+  $('pcKey').disabled = isRepair || !!info?.plain
   $('pcKey').placeholder = t(info?.plain ? 'plain' : 'placeholder')
   $('xKey').placeholder = t('xPlaceholder')
   $('title').placeholder = t('name') + ' - MM/DD/YY HH:MM:SS'
@@ -317,18 +369,31 @@ function render() {
   $('convert').hidden = !!result
   $('convert').disabled = busy
   $('convert').classList.toggle('pending', !busy && missing.length > 0)
-  if (busy) $('convert').querySelector('span').textContent = t('busy')
+  $('convert').querySelector('span').textContent = t(
+    isRepair ? (busy ? 'repairBusy' : 'repairBtn') : (busy ? 'busy' : 'convert')
+  )
+  $('zip').querySelector('span').textContent = t(isRepair ? 'downloadRepaired' : 'zip')
 
   renderPreview(missing)
 
   if (!result) return
   const s = result
   const hero = s.active != null && heroes[s.active] ? heroes[s.active][lang === 'ru' ? 1 : 0] : ''
+  if (s.mode === 'repair') {
+    const clean = !s.emailsRemoved && !s.contacts && !s.repaired
+    $('log').textContent = [
+      clean ? t('noIssues') : '',
+      t('emails') + ' ' + s.emailsRemoved + ' · ' + t('contacts') + ' ' + s.contacts,
+      s.repaired == null ? t('groundSkipped') : [t(s.repaired ? 'repair' : 'unchanged'), hero].filter(Boolean).join(' · '),
+      'CHKS 0x' + hex(s.hash).toUpperCase()
+    ].filter(Boolean).join('\n')
+    return
+  }
   $('log').textContent = [
     [t('structs') + ' ' + s.structs, t('fields') + ' ' + s.fields, t('arrays') + ' ' + s.arrays, t('maps') + ' ' + s.maps].join(' · '),
     [t('filtered') + ' ' + s.filtered, t('fog') + ' 128×128'].join(' · '),
     s.repaired == null ? t('off') : [t(s.repaired ? 'repair' : 'unchanged'), hero].filter(Boolean).join(' · '),
-    s.contacts == null ? '' : t('contacts') + ' ' + s.contacts,
+    [s.contacts == null ? '' : t('contacts') + ' ' + s.contacts, s.emailsRemoved == null ? '' : t('emails') + ' ' + s.emailsRemoved].filter(Boolean).join(' · '),
     'CHKS 0x' + hex(s.hash).toUpperCase()
   ].filter(Boolean).join('\n')
 }
@@ -393,9 +458,13 @@ async function load(id, file) {
     const bytes = new Uint8Array(await file.arrayBuffer())
     if (versions[id] !== version) return
     if (id === 'pc') {
-      info = metadata(bytes, file.name)
-      $('title').value = info.manual || 'GTA V - ' + timestamp()
-      $('title').setAttribute('aria-invalid', !validTitle($('title').value))
+      info = mode === 'repair' ? {plain: isPSIN(bytes)} : metadata(bytes, file.name)
+      if (mode === 'convert') {
+        $('title').value = info.manual || 'GTA V - ' + timestamp()
+        $('title').setAttribute('aria-invalid', !validTitle($('title').value))
+      } else if (slots.includes(file.name)) {
+        $('slot').value = file.name
+      }
     }
     if (id === 'xbox' && bytes.length % 16) throw Error()
     if (id === 'thumb' && ![137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => bytes[i] === b)) throw Error()
@@ -441,6 +510,26 @@ function download(id, name, bytes, type = 'application/octet-stream') {
 }
 
 function run() {
+  if (mode === 'repair') {
+    if (!files.pc) return error = {key: 'repairMissing'}
+    if (!isHexKey($('xKey').value)) {
+      $('xKey').setAttribute('aria-invalid', 'true')
+      $('xKey').focus()
+      return error = {key: 'xKey', detail: t('placeholder')}
+    }
+    const slot = $('slot').value
+    const {save, stats, fog} = repair({
+      xSave: files.pc.bytes,
+      xKey: parseKey($('xKey').value.trim()),
+      fixGround: $('fixGround').checked
+    })
+    download('zip', slot, save)
+    if ($('remember').checked) storage('save')
+    result = stats
+    resultFog = fog
+    $('install').open = true
+    return
+  }
   if (!files.pc) return error = {key: 'missing'}
   const template = activeTemplate()
   if (!template) {
@@ -481,6 +570,21 @@ for (const button of document.querySelectorAll('.lang button')) button.onclick =
   lang = button.lang
   render()
 }
+for (const button of document.querySelectorAll('.mode-tabs button')) button.onclick = () => {
+  if (mode === button.dataset.mode) return
+  mode = button.dataset.mode
+  reset()
+  if (files.pc) {
+    info = mode === 'repair' ? {plain: isPSIN(files.pc.bytes)} : metadata(files.pc.bytes, files.pc.name)
+    if (mode === 'convert') {
+      $('title').value = info.manual || 'GTA V - ' + timestamp()
+      $('title').setAttribute('aria-invalid', !validTitle($('title').value))
+    } else if (slots.includes(files.pc.name)) {
+      $('slot').value = files.pc.name
+    }
+  }
+  render()
+}
 for (const btn of document.querySelectorAll('.eye-btn')) btn.onclick = () => {
   const input = $(btn.dataset.toggle)
   const show = input.type === 'password'
@@ -507,7 +611,7 @@ for (const id of ['pc', 'xbox', 'thumb', 'xex']) {
 for (const event of ['dragover', 'drop']) window.addEventListener(event, e => e.preventDefault())
 $('remove').onclick = () => load('thumb', null)
 $('removeTpl').onclick = () => load('xbox', null)
-for (const id of ['pcKey', 'xKey', 'slot', 'title', 'cleanup']) {
+for (const id of ['pcKey', 'xKey', 'slot', 'title', 'cleanup', 'fixGround']) {
   $(id).oninput = () => {
     reset()
     $(id).removeAttribute('aria-invalid')
@@ -537,7 +641,7 @@ $('convert').onclick = async () => {
   try { run() }
   catch (e) {
     reset()
-    error = {key: e.message.includes('key') ? 'badKeys' : 'failed', detail: e.message}
+    error = {key: e.message.includes('key') ? 'badKeys' : (mode === 'repair' ? 'repairFailed' : 'failed'), detail: e.message}
   } finally {
     busy = false
     render()

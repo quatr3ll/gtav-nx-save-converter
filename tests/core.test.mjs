@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {encryptECB, decryptECB, encryptCBC, decryptCBC, parseKey} from '../core/aes.js'
 import {Pso, SCRIPT, joaatSigned, ascii, checksum} from '../core/pso.js'
-import {tile, tiledOffset, sanitizeEmailInbox} from '../core/convert.js'
+import {tile, tiledOffset, sanitizeEmailInbox, repair} from '../core/convert.js'
 import {metadata, makeHeader, validTitle, makeZip, crc32} from '../core/output.js'
 import {extractX360KeyFromXex} from '../core/xex.js'
 
@@ -172,4 +172,44 @@ test('sanitizeEmailInbox drops out-of-range TU27 static thread IDs and preserves
   const once = pso.bytes.slice()
   assert.equal(sanitizeEmailInbox(pso), 0)
   assert.ok(Buffer.from(pso.bytes).equals(once))
+})
+
+test('repair decrypts/re-encrypts TU27 save, fixes emails/contacts, and preserves clean data', () => {
+  const gz = readFileSync(new URL('../assets/tu27-template.psin.gz', import.meta.url))
+  const orig = new Uint8Array(gunzipSync(gz))
+  const xKey = randomBytes(32)
+
+  // Clean encrypted save: no fixes applied, CHKS valid, idempotent fog preview.
+  const encClean = encryptECB(orig, xKey)
+  const cleanRes = repair({xSave: encClean, xKey})
+  assert.equal(cleanRes.stats.mode, 'repair')
+  assert.equal(cleanRes.stats.emailsRemoved, 0)
+  assert.equal(cleanRes.stats.contacts, 0)
+  assert.equal(cleanRes.stats.repaired, undefined)
+  assert.equal(cleanRes.fog.length, 16384)
+  const cleanOut = new Pso(decryptECB(cleanRes.save, xKey))
+  assert.equal(cleanRes.stats.hash, cleanOut.hash)
+  assert.ok(Buffer.from(tile(cleanOut.fog(), true)).equals(cleanRes.fog))
+
+  // Dirty save: inject EMS_115 = 271 and PC-only contact tag, encrypt, repair.
+  const dirty = new Pso(orig.slice())
+  const ems115Msg0 = dirty.field(SCRIPT, 0xc4fde8f6, 0x965bd1c3, 0x2bb37008, 0xbc33da86, 0x0d40abe6).at
+  dirty.d.setInt32(ems115Msg0, 271)
+  const contact = dirty.field(SCRIPT, 0x5da687e4)
+  dirty.bytes.set(ascii('CELL_MP_A14PIC\0'), contact.at)
+  checksum(dirty.bytes, dirty.end, true)
+
+  const res = repair({xSave: encryptECB(dirty.bytes, xKey), xKey})
+  assert.equal(res.stats.emailsRemoved, 1)
+  assert.equal(res.stats.contacts, 1)
+  const fixed = new Pso(decryptECB(res.save, xKey))
+  assert.equal(fixed.d.getInt32(ems115Msg0), 251)
+  assert.ok(Buffer.from(fixed.bytes.subarray(contact.at, contact.at + 12)).equals(ascii('CELL_MP_329\0')))
+  assert.equal(res.stats.hash, fixed.hash)
+
+  // Second pass is a no-op.
+  const again = repair({xSave: res.save, xKey})
+  assert.equal(again.stats.emailsRemoved, 0)
+  assert.equal(again.stats.contacts, 0)
+  assert.ok(Buffer.from(again.save).equals(res.save))
 })

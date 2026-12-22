@@ -191,6 +191,19 @@ function open(bytes, key, label) {
   return plain
 }
 
+export function repair({xSave, xKey, fixGround = false}) {
+  const source = isPSIN(xSave) ? xSave.slice() : open(xSave, xKey, 'Xbox 360')
+  check(xKey?.length === 32, 'Xbox 360 key')
+  const file = new Pso(source)
+  const fogLinear = tile(file.fog(), true)
+  const contacts = cleanContacts(file)
+  const emailsRemoved = sanitizeEmailInbox(file)
+  const stats = {mode: 'repair', contacts, emailsRemoved}
+  if (fixGround) Object.assign(stats, sanitize(file))
+  stats.hash = checksum(source, file.end, true)
+  return {save: encryptECB(source, xKey), stats, fog: fogLinear}
+}
+
 export function convert({pcSave, template, pcKey, xKey, cleanup = true}) {
   const data = isPSIN(pcSave) ? pcSave : open(pcSave.subarray(0x108), pcKey, 'PC')
   const tplData = isPSIN(template) ? template : open(template, xKey, 'Xbox 360')

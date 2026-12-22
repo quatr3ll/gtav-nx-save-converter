@@ -42,8 +42,16 @@
 
 <main class="wrap page">
   <div class="page-head">
-    <h1 data-t="title"></h1>
-    <p class="subtitle" data-t="subtitle"></p>
+    <div class="page-head-row">
+      <div>
+        <h1 data-t="title"></h1>
+        <p class="subtitle" data-t="subtitle"></p>
+      </div>
+      <div class="mode-tabs" role="tablist" aria-label="Mode">
+        <button type="button" role="tab" data-mode="convert" data-t="modeConvert"></button>
+        <button type="button" role="tab" data-mode="repair" data-t="modeRepair"></button>
+      </div>
+    </div>
   </div>
 
   <div class="workbench">
@@ -102,7 +110,7 @@
             </div>
           </div>
 
-          <div class="field">
+          <div class="field" id="pcKeyField">
             <label for="pcKey" data-t="pcKey"></label>
             <div class="input-wrap">
               <input id="pcKey" class="input mono" type="password" autocomplete="off" spellcheck="false">
@@ -168,6 +176,13 @@
             <label for="slot" data-t="slot"></label>
             <select id="slot" class="input mono"></select>
           </div>
+          <label class="check-block" id="repairOpts" hidden>
+            <input type="checkbox" id="fixGround">
+            <span>
+              <span class="check-title" data-t="fixGround"></span>
+              <span class="check-desc" data-t="fixGroundText"></span>
+            </span>
+          </label>
         </div>
 
         <div class="action-area">
@@ -184,7 +199,7 @@
               <svg><use href="#down"/></svg>
               <span data-t="zip"></span>
             </a>
-            <div class="secondary-links">
+            <div class="secondary-links" id="secondaryLinks">
               <a id="save" class="btn-secondary"></a>
               <a id="header" class="btn-secondary"></a>
             </div>
@@ -235,10 +250,16 @@
 
         <details id="install" class="disclosure">
           <summary data-t="install"></summary>
-          <ol class="guide-list">
+          <ol class="guide-list" id="installConvert">
             <li data-t="installStep1"></li>
             <li data-t="installStep2"></li>
             <li data-t="installStep3"></li>
+            <li data-t="installStep4"></li>
+          </ol>
+          <ol class="guide-list" id="installRepair" hidden>
+            <li data-t="installStep1"></li>
+            <li data-t="repairStep2"></li>
+            <li data-t="repairStep3"></li>
             <li data-t="installStep4"></li>
           </ol>
           <code>/switch/gtav-nx/data/user/B13EBABEBABEBABE/545408A7/</code>
