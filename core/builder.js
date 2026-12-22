@@ -1,4 +1,5 @@
 import {ROOT, SCRIPT, PC_SCRIPT, SV, PED, LIMIT, align, ascii, check, checksum, view} from './pso.js'
+import {restorePedArraySchema} from './compat.js'
 
 const sections = new Set([0xb71ac8fb, 0x9eb34864])
 const keep = new Map([
@@ -241,6 +242,6 @@ class Builder {
 }
 
 export function rebuild(pc, xbox) {
-  const builder = new Builder(pc, xbox)
+  const builder = new Builder(pc, restorePedArraySchema(pc, xbox))
   return {bytes: builder.build(), stats: builder.stats}
 }
