@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>GTA V Save Converter · gtav-nx</title>
+  <title>GTA V Save Converter · TU27</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -25,7 +25,7 @@
   <div class="wrap topbar-inner">
     <div class="brand">
       <svg><use href="#mark"/></svg>
-      <span>gtav-nx</span>
+      <span>GTA V TU27</span>
       <span class="sep">/</span>
       <span class="brand-sub">545408A7</span>
     </div>
@@ -47,9 +47,15 @@
         <h1 data-t="title"></h1>
         <p class="subtitle" data-t="subtitle"></p>
       </div>
-      <div class="mode-tabs" role="tablist" aria-label="Mode">
-        <button type="button" role="tab" data-mode="convert" data-t="modeConvert"></button>
-        <button type="button" role="tab" data-mode="repair" data-t="modeRepair"></button>
+      <div class="head-controls">
+        <div class="mode-tabs target-tabs" role="tablist" aria-label="Target">
+          <button type="button" role="tab" data-target="recomp">gtav-recomp</button>
+          <button type="button" role="tab" data-target="switch">gtav-nx (Switch)</button>
+        </div>
+        <div class="mode-tabs" role="tablist" aria-label="Mode">
+          <button type="button" role="tab" data-mode="convert" data-t="modeConvert"></button>
+          <button type="button" role="tab" data-mode="repair" data-t="modeRepair"></button>
+        </div>
       </div>
     </div>
   </div>
@@ -99,7 +105,7 @@
               <svg><use href="#key"/></svg>
               <span class="drop-copy">
                 <strong data-t="dropXex"></strong>
-                <small>/switch/gtav-nx/data/game/default.xex</small>
+                <small id="xexPath">data/game/default.xex</small>
               </span>
               <span class="browse" data-t="browse"></span>
             </label>
@@ -122,7 +128,7 @@
         <details class="disclosure">
           <summary data-t="whereKeys"></summary>
           <ol class="guide-list">
-            <li data-t="whereKeysX"></li>
+            <li id="whereKeysX"></li>
             <li data-t="whereKeysPc"></li>
             <li data-t="whereKeysWhy"></li>
           </ol>
@@ -249,27 +255,27 @@
         </details>
 
         <details id="install" class="disclosure">
-          <summary data-t="install"></summary>
+          <summary id="installSummary" data-t="install"></summary>
           <ol class="guide-list" id="installConvert">
-            <li data-t="installStep1"></li>
-            <li data-t="installStep2"></li>
-            <li data-t="installStep3"></li>
-            <li data-t="installStep4"></li>
+            <li id="installStep1"></li>
+            <li id="installStep2"></li>
+            <li id="installStep3"></li>
+            <li id="installStep4"></li>
           </ol>
           <ol class="guide-list" id="installRepair" hidden>
-            <li data-t="installStep1"></li>
-            <li data-t="repairStep2"></li>
-            <li data-t="repairStep3"></li>
-            <li data-t="installStep4"></li>
+            <li id="repairStep1"></li>
+            <li id="repairStep2"></li>
+            <li id="repairStep3"></li>
+            <li id="repairStep4"></li>
           </ol>
-          <code>/switch/gtav-nx/data/user/B13EBABEBABEBABE/545408A7/</code>
+          <code id="installPath">data/user/B13EBABEBABEBABE/545408A7/</code>
         </details>
       </section>
     </aside>
   </div>
 
   <footer class="foot">
-    <span>GTA V · gtav-nx 0.2.0</span>
+    <span>GTA V TU27 · gtav-recomp &amp; gtav-nx</span>
     <span data-t="footer"></span>
   </footer>
 </main>

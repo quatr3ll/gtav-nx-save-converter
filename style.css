@@ -124,6 +124,12 @@ button {
   gap: 16px;
   flex-wrap: wrap;
 }
+.head-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .mode-tabs {
   display: inline-flex;
   align-items: center;
@@ -705,6 +711,7 @@ code {
   .privacy { order: 3; margin-left: 0; width: 100%; font-size: 12px; }
   .lang { margin-left: auto; }
   .page { padding: 24px 0 32px; }
+  .head-controls { width: 100%; }
   .mode-tabs { width: 100%; }
   .mode-tabs button { flex: 1; }
   h1 { font-size: 28px; }

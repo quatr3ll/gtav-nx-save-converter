@@ -8,8 +8,8 @@ const strings = {
   privacy: ['Runs locally in your browser', 'Работает локально в браузере'],
   title: ['GTA V Save Converter', 'Конвертер сейвов GTA V'],
   subtitle: [
-    'Migrate PC (Legacy & Enhanced) or legacy Switch Story Mode saves to Xbox 360 TU27 slots for gtav-nx',
-    'Перенос сюжетных сейвов ПК (Legacy и Enhanced) или старого порта Switch в слоты Xbox 360 TU27 для gtav-nx'
+    'Migrate PC (Legacy & Enhanced) or legacy Switch Story Mode saves to Xbox 360 TU27 slots for gtav-recomp and gtav-nx',
+    'Перенос сюжетных сейвов ПК (Legacy и Enhanced) или старого порта Switch в слоты Xbox 360 TU27 для gtav-recomp и gtav-nx'
   ],
   filesHeading: ['Save file', 'Файл сохранения'],
   dropPc: ['Drop PC or legacy Switch save', 'Перетащите сейв ПК или старого порта'],
@@ -41,9 +41,13 @@ const strings = {
   xexVerified: ['Key extracted and verified against template', 'Ключ извлечён и проверен по шаблону'],
   xexFail: ['Could not extract key from default.xex', 'Не удалось извлечь ключ из default.xex'],
   whereKeys: ['How to get both keys', 'Как получить оба ключа'],
-  whereKeysX: [
+  whereKeysXSwitch: [
     'Xbox 360 key (easiest): access your Switch SD card (microSD reader, Hekate UMS, ftpd, or DBI MTP) and drop /switch/gtav-nx/data/game/default.xex into the box above. The key is extracted locally in milliseconds.',
     'Ключ Xbox 360 (проще всего): откройте SD-карту Switch (DBI → Run MTP Responder → 1: SD Card, картридер, Hekate UMS или FTP) и перетащите /switch/gtav-nx/data/game/default.xex в поле выше — ключ извлечётся локально за миллисекунды.'
+  ],
+  whereKeysXRecomp: [
+    'Xbox 360 key (easiest): drop data/game/default.xex from your gtav-recomp folder (on macOS: ~/Library/Application Support/GTAV Recomp/data/game/default.xex) into the box above. The key is extracted locally in milliseconds.',
+    'Ключ Xbox 360 (проще всего): перетащите data/game/default.xex из папки gtav-recomp (на macOS: ~/Library/Application Support/GTAV Recomp/data/game/default.xex) в поле выше — ключ извлечётся локально за миллисекунды.'
   ],
   whereKeysPc: [
     'PC save key: paste the standard 64-hex GTA V PC AES-256 save key (the same key used by OpenIV / GTA V Save Editor), or drop an already-decrypted PSIN save to skip this field.',
@@ -64,7 +68,7 @@ const strings = {
   clear: ['Clear', 'Очистить'],
   cleared: ['Saved keys cleared', 'Сохранённые ключи удалены'],
   unavailable: ['Browser storage is unavailable', 'Хранилище браузера недоступно'],
-  slot: ['Target slot on Switch', 'Целевой слот на Switch'],
+  slot: ['Target save slot', 'Целевой слот сохранения'],
   advanced: ['Advanced options (title, autosave fix, thumbnail, template)', 'Дополнительно (название, фикс автосейва, миниатюра, шаблон)'],
   labelTitle: ['Save title', 'Название сохранения'],
   name: ['Mission name', 'Название миссии'],
@@ -81,22 +85,32 @@ const strings = {
   convert: ['Convert save', 'Конвертировать'],
   busy: ['Converting…', 'Конвертация…'],
   zip: ['Download ZIP', 'Скачать ZIP'],
-  install: ['How to install on Switch', 'Как перенести на Switch'],
-  installStep1: [
+  install: ['How to install', 'Как установить'],
+  installSwitch: ['How to install on Switch (gtav-nx)', 'Как перенести на Switch (gtav-nx)'],
+  installRecomp: ['How to install in gtav-recomp', 'Как установить в gtav-recomp'],
+  installStep1Switch: [
     'Close gtav-nx on Switch and open your SD card (microSD reader, Hekate UMS, ftpd, or DBI MTP).',
     'Закройте gtav-nx на Switch и откройте SD-карту (DBI → Run MTP Responder → 1: SD Card, картридер, Hekate UMS или FTP).'
   ],
-  installStep2: [
+  installStep2Switch: [
     'Open /switch/gtav-nx/data/user/<profile>/545408A7/ (profile is usually B13EBABEBABEBABE, created after running gtav-nx once) and back it up first.',
     'Откройте /switch/gtav-nx/data/user/<профиль>/545408A7/ (обычно папка B13EBABEBABEBABE — появляется после первого запуска gtav-nx) и сделайте её бэкап.'
+  ],
+  installStep1Recomp: [
+    'Close gtav-recomp and open its data/user/<profile>/545408A7/ folder (profile is usually B13EBABEBABEBABE, created after running the game once). Back it up first.',
+    'Закройте gtav-recomp и откройте папку data/user/<профиль>/545408A7/ (обычно B13EBABEBABEBABE — появляется после первого запуска). Сначала сделайте бэкап.'
+  ],
+  installStep2Recomp: [
+    'Folder location: Windows/Linux — <gtav-recomp>/data/user/...; macOS — ~/Library/Application Support/GTAV Recomp/data/user/...; Android — Android/data/com.gtavrecomp.app/files/data/user/...; iOS — Files → GTA V → data/user/....',
+    'Где лежит папка: Windows/Linux — <gtav-recomp>/data/user/...; macOS — ~/Library/Application Support/GTAV Recomp/data/user/...; Android — Android/data/com.gtavrecomp.app/files/data/user/...; iOS — Файлы → GTA V → data/user/....'
   ],
   installStep3: [
     'Extract the ZIP into 545408A7/ and merge the 00000001 and Headers folders without deleting existing slots.',
     'Распакуйте ZIP прямо в 545408A7/ с объединением папок 00000001 и Headers (не удаляя другие слоты).'
   ],
   installStep4: [
-    'Launch gtav-nx → Game → Load Game, load your slot, check the map and character, then quick-save once via the in-game phone.',
-    'Запустите gtav-nx → Игра → Загрузить игру, проверьте карту и героя, затем один раз сохранитесь через телефон в игре.'
+    'Launch the game → Game → Load Game, load your slot, check the map and character, then quick-save once via the in-game phone.',
+    'Запустите игру → Игра → Загрузить игру, проверьте карту и героя, затем один раз сохранитесь через телефон в игре.'
   ],
   footer: ['Unofficial utility · Story Mode only', 'Неофициальная утилита · только сюжет'],
   auto: ['Autosave', 'Автосейв'],
@@ -127,14 +141,14 @@ const strings = {
   filtered: ['Mods filtered', 'Модов отсеяно'],
   fog: ['Fog tiled', 'Карта переложена'],
   repair: ['Ground restored', 'Позиция на земле'],
-  modeConvert: ['Convert PC → Switch', 'Конвертер ПК → Switch'],
-  modeRepair: ['Repair Switch save', 'Починка сейва Switch'],
+  modeConvert: ['Convert PC → TU27', 'Конвертер ПК → TU27'],
+  modeRepair: ['Repair TU27 save', 'Починка сейва TU27'],
   repairTitle: ['GTA V Save Repair', 'Починка сейвов GTA V'],
   repairSubtitle: [
-    'Apply the latest TU27 fixes (email inbox, contact tags, optional ground restore) to an existing gtav-nx save without losing progress',
-    'Применить свежие фиксы TU27 (почта, контакты, опционально позиция на земле) к уже наигранному сейву gtav-nx без потери прогресса'
+    'Apply the latest TU27 fixes (email inbox, contact tags, optional ground restore) to an existing gtav-recomp or gtav-nx save without losing progress',
+    'Применить свежие фиксы TU27 (почта, контакты, опционально позиция на земле) к уже наигранному сейву gtav-recomp или gtav-nx без потери прогресса'
   ],
-  dropRepair: ['Drop Switch (gtav-nx) save', 'Перетащите сейв Switch (gtav-nx)'],
+  dropRepair: ['Drop TU27 save (gtav-recomp / gtav-nx)', 'Перетащите сейв TU27 (gtav-recomp / gtav-nx)'],
   repairBtn: ['Repair save', 'Починить сейв'],
   repairBusy: ['Repairing…', 'Починка…'],
   repairDone: ['Repaired', 'Исправлено'],
@@ -146,20 +160,24 @@ const strings = {
     'Для обычных сейвов оставьте выключенным; включайте, только если герой спавнится в воздухе или под картой'
   ],
   repairBadge: ['TU27 · in-place', 'TU27 · на месте'],
-  repairStep2: [
+  repairStep2Switch: [
     'Open /switch/gtav-nx/data/user/<profile>/545408A7/00000001/<slot>/ and back up the file first.',
     'Откройте /switch/gtav-nx/data/user/<профиль>/545408A7/00000001/<слот>/ и сначала сделайте бэкап файла.'
+  ],
+  repairStep2Recomp: [
+    'Open data/user/<profile>/545408A7/00000001/<slot>/ inside your gtav-recomp folder (or macOS/Android/iOS data path) and back up the file first.',
+    'Откройте data/user/<профиль>/545408A7/00000001/<слот>/ в папке gtav-recomp (или в папке данных на macOS/Android/iOS) и сначала сделайте бэкап.'
   ],
   repairStep3: [
     'Replace <slot> (e.g. SGTA50000) with the downloaded file. Your .header and thumbnail stay untouched.',
     'Замените файл <слот> (например, SGTA50000) скачанным файлом. Ваши .header и миниатюра останутся нетронутыми.'
   ],
-  repairMissing: ['Choose a Switch save to repair', 'Выберите сейв Switch для починки'],
+  repairMissing: ['Choose a TU27 save to repair', 'Выберите сейв TU27 для починки'],
   repairFailed: ['Repair failed', 'Ошибка починки'],
   emails: ['Emails fixed', 'Почта исправлена'],
   noIssues: ['No email or contact issues found · CHKS refreshed', 'Проблем с почтой и контактами не найдено · CHKS обновлён'],
   groundSkipped: ['Ground check skipped', 'Проверка позиции пропущена'],
-  switchSave: ['Switch TU27 save', 'Сейв Switch TU27'],
+  switchSave: ['TU27 save', 'Сейв TU27'],
   plainRepair: ['Decrypted PSIN · Xbox 360 key needed to re-encrypt', 'Открытый PSIN · ключ Xbox 360 нужен для шифрования'],
   contacts: ['Contacts fixed', 'Контактов исправлено'],
   off: ['Cleanup skipped', 'Очистка выключена'],
@@ -177,6 +195,7 @@ const files = {}, versions = {}
 const storageKey = 'gtav-nx.save.keys.v1'
 let lang = navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
 let mode = 'convert'
+let target = new URLSearchParams(location.search).get('target') === 'switch' ? 'switch' : 'recomp'
 let result, resultFog, builtinTemplate = null, builtinFailed = false, busy = false, info, storageMessage, xexStatus, error
 const t = key => strings[key][lang === 'ru' ? 1 : 0]
 const downloadIds = ['zip', 'save', 'header']
@@ -326,11 +345,27 @@ function renderPreview(missing) {
 
 function render() {
   document.documentElement.lang = lang
-  document.title = t(mode === 'repair' ? 'repairTitle' : 'title') + ' · gtav-nx'
+  document.title = t(mode === 'repair' ? 'repairTitle' : 'title') + ' · TU27'
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
   for (const el of document.querySelectorAll('.lang button')) el.setAttribute('aria-pressed', el.lang === lang)
-  for (const el of document.querySelectorAll('.mode-tabs button')) el.setAttribute('aria-selected', el.dataset.mode === mode)
+  for (const el of document.querySelectorAll('[data-mode]')) el.setAttribute('aria-selected', el.dataset.mode === mode)
+  for (const el of document.querySelectorAll('[data-target]')) el.setAttribute('aria-selected', el.dataset.target === target)
   const isRepair = mode === 'repair'
+  const isSwitch = target === 'switch'
+  $('xexPath').textContent = isSwitch ? '/switch/gtav-nx/data/game/default.xex' : 'data/game/default.xex'
+  $('whereKeysX').textContent = t(isSwitch ? 'whereKeysXSwitch' : 'whereKeysXRecomp')
+  $('installSummary').textContent = t(isSwitch ? 'installSwitch' : 'installRecomp')
+  $('installStep1').textContent = t(isSwitch ? 'installStep1Switch' : 'installStep1Recomp')
+  $('installStep2').textContent = t(isSwitch ? 'installStep2Switch' : 'installStep2Recomp')
+  $('installStep3').textContent = t('installStep3')
+  $('installStep4').textContent = t('installStep4')
+  $('repairStep1').textContent = t(isSwitch ? 'installStep1Switch' : 'installStep1Recomp')
+  $('repairStep2').textContent = t(isSwitch ? 'repairStep2Switch' : 'repairStep2Recomp')
+  $('repairStep3').textContent = t('repairStep3')
+  $('repairStep4').textContent = t('installStep4')
+  $('installPath').textContent = isSwitch
+    ? '/switch/gtav-nx/data/user/B13EBABEBABEBABE/545408A7/'
+    : 'data/user/B13EBABEBABEBABE/545408A7/'
   document.querySelector('h1').textContent = t(isRepair ? 'repairTitle' : 'title')
   document.querySelector('.subtitle').textContent = t(isRepair ? 'repairSubtitle' : 'subtitle')
   $('pcKeyField').hidden = isRepair
@@ -581,7 +616,12 @@ for (const button of document.querySelectorAll('.lang button')) button.onclick =
   lang = button.lang
   render()
 }
-for (const button of document.querySelectorAll('.mode-tabs button')) button.onclick = () => {
+for (const button of document.querySelectorAll('[data-target]')) button.onclick = () => {
+  if (target === button.dataset.target) return
+  target = button.dataset.target
+  render()
+}
+for (const button of document.querySelectorAll('[data-mode]')) button.onclick = () => {
   if (mode === button.dataset.mode) return
   mode = button.dataset.mode
   reset()
