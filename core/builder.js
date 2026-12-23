@@ -1,4 +1,4 @@
-import {ROOT, SCRIPT, PC_SCRIPT, SV, PED, LIMIT, align, ascii, check, checksum, view} from './pso.js'
+import {ROOT, SCRIPT, PC_SCRIPT, PC_ENHANCED_SCRIPT, SV, PED, LIMIT, align, ascii, check, checksum, hex, view} from './pso.js'
 import {restorePedArraySchema} from './compat.js'
 
 const sections = new Set([0xb71ac8fb, 0x9eb34864])
@@ -131,11 +131,11 @@ class Builder {
         check(target?.hash === PC_SCRIPT, 'Invalid script wrapper')
       }
       if (field.owner === 0x06ed52bb && target.hash === SCRIPT) {
-        const block = src.blocks.get(PC_SCRIPT)
+        const block = src.blocks.get(PC_SCRIPT) ?? src.blocks.get(PC_ENHANCED_SCRIPT)
         check(block, 'Missing PC script data')
         target = {...block, available: block.size}
       }
-      if (target.hash === PC_SCRIPT) {
+      if (target.hash === PC_SCRIPT || target.hash === PC_ENHANCED_SCRIPT) {
         hash = SCRIPT
         base = this.x.blocks.get(SCRIPT)?.at
         check(base, 'Missing TU27 script data')
@@ -153,6 +153,10 @@ class Builder {
     // An empty atArray may refer to a type omitted from this save's schema.
     if (!x.sub && !p.sub && !src.d.getUint16(at + src.word)) return putArray(out, 0, 0, 0)
     const a = p.members[p.ref & 65535], b = x.members[x.ref & 65535]
+    if (b.type === 12 && !b.sub && !this.x.types.has(b.ref)) {
+      const n = !x.sub ? src.d.getUint16(at + src.word) : (x.ref >>> 16)
+      throw Error(`Missing structure ${hex(b.ref)} (owner ${hex(x.owner)}, field ${hex(x.hash)}, count ${n})`)
+    }
     const step = src.size(a), stride = this.x.size(b)
     check(step && stride && !!p.sub === !!x.sub, 'Invalid atArray')
     let count = Math.min(p.ref >>> 16, x.ref >>> 16)

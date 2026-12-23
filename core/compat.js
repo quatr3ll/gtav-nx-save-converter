@@ -60,6 +60,9 @@ export function restorePedArraySchema(pc, xbox) {
   const entry = schemaEntry(sourceSchema, ELEMENT)
   check(entry && entry.bytes.length === 12+EXPECTED.length*12 &&
     n < 65535 && !schemaEntry(old, ELEMENT), 'Invalid ped array schema')
+  const eh = view(entry.bytes)
+  check(eh.getUint8(0) === 0 && (eh.getUint8(1) === 0 || eh.getUint8(1) === 2) &&
+    eh.getUint32(8) === 0, 'Invalid ped array schema header')
   // PSIG contains one 32-bit signature per PSCH entry, in the same order.
   check(sourceSig?.length === 8+view(sourceSchema).getUint32(8)*4 &&
     oldSig?.length === 8+n*4, 'Invalid PSIG for ped array')

@@ -23,7 +23,8 @@
 
 * { box-sizing: border-box; }
 body, h1, h2, p, pre { margin: 0; }
-[hidden], .icons, :is(#meta, #message, #storage, #xexStatus, #readiness):empty { display: none; }
+[hidden] { display: none !important; }
+.icons, :is(#meta, #message, #storage, #xexStatus, #readiness):empty { display: none; }
 
 svg {
   width: 16px;

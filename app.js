@@ -8,8 +8,8 @@ const strings = {
   privacy: ['Runs locally in your browser', 'Работает локально в браузере'],
   title: ['GTA V Save Converter', 'Конвертер сейвов GTA V'],
   subtitle: [
-    'Migrate PC or legacy Switch Story Mode saves to Xbox 360 TU27 slots for gtav-nx',
-    'Перенос сюжетных сейвов с ПК или старого порта Switch в слоты Xbox 360 TU27 для gtav-nx'
+    'Migrate PC (Legacy & Enhanced) or legacy Switch Story Mode saves to Xbox 360 TU27 slots for gtav-nx',
+    'Перенос сюжетных сейвов ПК (Legacy и Enhanced) или старого порта Switch в слоты Xbox 360 TU27 для gtav-nx'
   ],
   filesHeading: ['Save file', 'Файл сохранения'],
   dropPc: ['Drop PC or legacy Switch save', 'Перетащите сейв ПК или старого порта'],
@@ -26,8 +26,8 @@ const strings = {
     'Старый порт Switch: заберите сейв через DBI → Run MTP Responder → 7: Saves → GTA V (либо сделайте дамп в JKSV / Checkpoint).'
   ],
   whereSavePc: [
-    'Windows PC: open Documents\\Rockstar Games\\GTA V\\Profiles\\<id>\\.',
-    'ПК (Windows): откройте Документы\\Rockstar Games\\GTA V\\Profiles\\<id>\\.'
+    'Windows PC: open Documents\\Rockstar Games\\GTA V\\Profiles\\<id>\\ (or GTAV Enhanced\\Profiles\\<id>\\ for Enhanced).',
+    'ПК (Windows): откройте Документы\\Rockstar Games\\GTA V\\Profiles\\<id>\\ (или GTAV Enhanced\\Profiles\\<id>\\ для Enhanced).'
   ],
   whereSavePick: [
     'Copy a file named SGTA50000–SGTA50015 (SGTA50015 is autosave). Do not pick .bak files or pc_settings.bin.',
@@ -157,7 +157,7 @@ const strings = {
   repairMissing: ['Choose a Switch save to repair', 'Выберите сейв Switch для починки'],
   repairFailed: ['Repair failed', 'Ошибка починки'],
   emails: ['Emails fixed', 'Почта исправлена'],
-  noIssues: ['No issues found · CHKS refreshed', 'Проблем не найдено · CHKS обновлён'],
+  noIssues: ['No email or contact issues found · CHKS refreshed', 'Проблем с почтой и контактами не найдено · CHKS обновлён'],
   groundSkipped: ['Ground check skipped', 'Проверка позиции пропущена'],
   switchSave: ['Switch TU27 save', 'Сейв Switch TU27'],
   plainRepair: ['Decrypted PSIN · Xbox 360 key needed to re-encrypt', 'Открытый PSIN · ключ Xbox 360 нужен для шифрования'],
@@ -186,12 +186,20 @@ function activeTemplate() {
   return files.xbox?.bytes || builtinTemplate
 }
 
+function activeSlot() {
+  if (mode === 'repair' && /^SGTA500(?:0\d|1[0-5])$/i.test(files.pc?.name || '')) {
+    return files.pc.name.toUpperCase()
+  }
+  return $('slot').value || 'SGTA50000'
+}
+
 function missingParts() {
   const list = []
   if (!files.pc) list.push(t('needSave'))
-  if (mode === 'convert' && builtinFailed && !files.xbox) list.push(t('needTpl'))
+  if (mode === 'convert' && !activeTemplate()) list.push(t('needTpl'))
   if (!isHexKey($('xKey').value)) list.push(t('needXKey'))
   if (mode === 'convert' && !info?.plain && !isHexKey($('pcKey').value)) list.push(t('needPcKey'))
+  if (mode === 'convert' && files.pc && !validTitle($('title').value)) list.push(t('labelTitle'))
   return list
 }
 
@@ -269,7 +277,7 @@ function drawFog(fogBytes) {
 }
 
 function renderPreview(missing) {
-  const slot = $('slot').value || 'SGTA50000'
+  const slot = activeSlot()
   $('previewSlot').textContent = slot
 
   const rawTitle = mode === 'repair' ? '' : $('title').value.trim()
@@ -298,9 +306,12 @@ function renderPreview(missing) {
   }
 
   const heroIdx = result?.active
+  const isAuto = mode === 'repair'
+    ? (files.pc ? /^SGTA50015$/i.test(files.pc.name) : null)
+    : (info ? !!info.auto : null)
   $('previewHero').textContent = heroIdx != null && heroes[heroIdx]
     ? heroes[heroIdx][lang === 'ru' ? 1 : 0]
-    : (info ? t(info.auto ? 'auto' : 'manual') : t('storyTag'))
+    : (isAuto != null ? t(isAuto ? 'auto' : 'manual') : t('storyTag'))
 
   if (resultFog) {
     let lit = 0
@@ -517,7 +528,7 @@ function run() {
       $('xKey').focus()
       return error = {key: 'xKey', detail: t('placeholder')}
     }
-    const slot = $('slot').value
+    const slot = activeSlot()
     const {save, stats, fog} = repair({
       xSave: files.pc.bytes,
       xKey: parseKey($('xKey').value.trim()),
@@ -575,12 +586,22 @@ for (const button of document.querySelectorAll('.mode-tabs button')) button.oncl
   mode = button.dataset.mode
   reset()
   if (files.pc) {
-    info = mode === 'repair' ? {plain: isPSIN(files.pc.bytes)} : metadata(files.pc.bytes, files.pc.name)
-    if (mode === 'convert') {
-      $('title').value = info.manual || 'GTA V - ' + timestamp()
-      $('title').setAttribute('aria-invalid', !validTitle($('title').value))
-    } else if (slots.includes(files.pc.name)) {
-      $('slot').value = files.pc.name
+    try {
+      info = mode === 'repair' ? {plain: isPSIN(files.pc.bytes)} : metadata(files.pc.bytes, files.pc.name)
+      if (mode === 'convert') {
+        $('title').value = info.manual || 'GTA V - ' + timestamp()
+        $('title').setAttribute('aria-invalid', !validTitle($('title').value))
+      } else if (slots.includes(files.pc.name)) {
+        $('slot').value = files.pc.name
+      }
+    } catch {
+      delete files.pc
+      info = null
+      const zone = $('pc').parentElement
+      zone.classList.remove('ready')
+      zone.querySelector('small').textContent = zone.dataset.default
+      $('title').value = ''
+      $('title').removeAttribute('aria-invalid')
     }
   }
   render()

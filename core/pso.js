@@ -1,4 +1,4 @@
-export const ROOT = 0x27445ed6, SCRIPT = 0x06ed53bb, PC_SCRIPT = 0x77714d97
+export const ROOT = 0x27445ed6, SCRIPT = 0x06ed53bb, PC_SCRIPT = 0x77714d97, PC_ENHANCED_SCRIPT = 0xb08f5ce3
 export const SV = 0x660fb7c3, PED = 0x8e1147ae
 export const LIMIT = 16 * 1024 * 1024
 export const view = a => new DataView(a.buffer, a.byteOffset, a.byteLength)
@@ -85,9 +85,12 @@ export class Pso {
   readSchema(d) {
     const count = d.getUint32(8)
     check(count <= 65535 && 12 + count*8 <= d.byteLength, 'Invalid PSCH')
+    const seen = new Set()
     for (let i = 0; i < count; i++) {
       const hash = d.getUint32(12+i*8), start = d.getUint32(16+i*8)
       const end = i+1 < count ? d.getUint32(24+i*8) : d.byteLength
+      check(!seen.has(hash), 'Duplicate PSCH entry')
+      seen.add(hash)
       check(start >= 12+count*8 && start < end && end <= d.byteLength, 'PSCH bounds')
       if (d.getUint8(start)) continue // enum
       const n = d.getUint16(start+2), size = d.getUint32(start+4)
@@ -136,7 +139,7 @@ export class Pso {
       return (ref >>> 16) * this.size(m.members[ref & 65535], depth+1)
     }
     if (type === 16 && sub === 1) return this.word * 3
-    throw Error('Unsupported PSCH field ' + hex(m.hash))
+    throw Error(`Unsupported PSCH field ${hex(m.hash)} (owner ${hex(m.owner)}, type ${type}, sub ${sub}, offset ${m.offset}, ref ${hex(ref)})`)
   }
 
   pointer(at, size = 0) {

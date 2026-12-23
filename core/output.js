@@ -2,7 +2,7 @@ import {ascii, check, view} from './pso.js'
 import {isPSIN} from './convert.js'
 
 export const slots = Array.from({length:15}, (_,i) => 'SGTA500'+String(i).padStart(2,'0'))
-const prefix = /^\((?:Автосохранение|Autosave)\)\s*/iu
+const prefix = /^\((?:Автосохранение|Autosave|Autosalvataggio|Autozapis|Auto-Speichern|Automatisch speichern|Sauvegarde automatique|Guardado automático|Salvamento automático|自動セーブ|자동 저장|自动保存|自動儲存)\)\s*/iu
 const suffix = / - (\d\d)\/(\d\d)\/(\d\d) ([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/
 
 export function validTitle(title) {

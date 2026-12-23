@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {encryptECB, decryptECB, encryptCBC, decryptCBC, parseKey} from '../core/aes.js'
 import {Pso, SCRIPT, joaatSigned, ascii, checksum} from '../core/pso.js'
-import {tile, tiledOffset, sanitizeEmailInbox, repair} from '../core/convert.js'
+import {tile, tiledOffset, sanitizeEmailInbox, repair, convert} from '../core/convert.js'
 import {metadata, makeHeader, validTitle, makeZip, crc32} from '../core/output.js'
 import {extractX360KeyFromXex} from '../core/xex.js'
 
@@ -44,7 +44,7 @@ test('XG 128×128 is a permutation and reversible', () => {
 })
 const slot = 'SGTA50003', title = 'Тест (45.6%) - 02/29/24 21:59:00'
 test('PC metadata and Xenia big-endian UTF-16', () => {
-  for (const prefix of ['(Автосохранение) ', '(Autosave) ']) {
+  for (const prefix of ['(Автосохранение) ', '(Autosave) ', '(Autosalvataggio) ', '(Autozapis) ']) {
     const data = Buffer.alloc(280)
     data.write(prefix+title,4,'utf16le')
     const meta = metadata(data)
@@ -212,4 +212,29 @@ test('repair decrypts/re-encrypts TU27 save, fixes emails/contacts, and preserve
   assert.equal(again.stats.emailsRemoved, 0)
   assert.equal(again.stats.contacts, 0)
   assert.ok(Buffer.from(again.save).equals(res.save))
+
+  // Unpadded plain PSIN in a Node Buffer: must not mutate input Buffer and must pad before AES.
+  const unpadded = Buffer.from(dirty.bytes.subarray(0, dirty.end + 20))
+  const snap = Buffer.from(unpadded)
+  const unpaddedRes = repair({xSave: unpadded, xKey, fixGround: true})
+  assert.ok(unpadded.equals(snap), 'Input Buffer must not be mutated')
+  assert.equal(unpaddedRes.stats.contacts, 1, 'Contacts must not be double-cleaned under fixGround')
+  assert.equal(unpaddedRes.stats.emailsRemoved, 1)
+  assert.equal(unpaddedRes.save.length % 16, 0)
+})
+
+test('convert rejects invalid Xbox key and PC saves missing required sections', () => {
+  const gz = readFileSync(new URL('../assets/tu27-template.psin.gz', import.meta.url))
+  const tpl = new Uint8Array(gunzipSync(gz))
+  assert.throws(() => convert({pcSave: tpl, template: tpl, xKey: randomBytes(16)}), /Xbox 360 key/)
+  // Minimal valid PC PSO with ROOT only (no SV/PED/SCRIPT sections) must be rejected, not filled from template.
+  const b = new Uint8Array(128), d = new DataView(b.buffer)
+  b.set(ascii('PSIN'), 0); d.setUint32(4, 32)
+  b.set(ascii('PMAP'), 32); d.setUint32(36, 32); d.setUint32(40, 1); d.setUint16(44, 1)
+  d.setUint32(48, 0x27445ed6); d.setUint32(52, 16); d.setUint32(60, 8)
+  b.set(ascii('PSCH'), 64); d.setUint32(68, 32); d.setUint32(72, 1)
+  d.setUint32(76, 0x27445ed6); d.setUint32(80, 20); d.setUint32(88, 8)
+  b.set(ascii('CHKS'), 96); d.setUint32(100, 20); b.set(ascii('xppp'), 112)
+  checksum(b, 96, true)
+  assert.throws(() => convert({pcSave: b, template: tpl, xKey: randomBytes(32)}), /Missing required PC save section/)
 })

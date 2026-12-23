@@ -2,7 +2,7 @@
 // The field order, offsets and block IDs differ between the two platforms.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ascii, checksum, Pso, ROOT, SV, view} from '../core/pso.js'
+import {ascii, checksum, Pso, ROOT, SV, SCRIPT, PC_ENHANCED_SCRIPT, view} from '../core/pso.js'
 import {rebuild} from '../core/builder.js'
 
 function fixture(pc) {
@@ -66,4 +66,61 @@ test('Rebuild by schema despite reordered pools, different offsets and widths', 
   assert.deepEqual(out.bytes.subarray(at,at+size),ascii('sour\0'))
   pc.d.setUint32(pc.field(SV,12).at, (15 << 12) | 3)
   assert.throws(() => rebuild(pc,template), /pointer bounds/)
+})
+
+test('Rebuild resolves GTA V Enhanced script block (0xb08f5ce3) into TU27 SCRIPT', () => {
+  const mk = (pc) => {
+    const w = pc ? 8 : 4
+    const blocks = pc
+      ? [[ROOT, new Uint8Array(w)], [0x06ed52bb, new Uint8Array(w)], [SCRIPT, new Uint8Array(8)], [PC_ENHANCED_SCRIPT, new Uint8Array(8)]]
+      : [[ROOT, new Uint8Array(w)], [0x06ed52bb, new Uint8Array(w)], [SCRIPT, new Uint8Array(8)]]
+    view(blocks[0][1]).setUint32(0, 2)
+    view(blocks[1][1]).setUint32(0, 3)
+    if (pc) view(blocks[3][1]).setUint32(4, 0x12345678)
+    else view(blocks[2][1]).setFloat32(0, 1.6)
+    const psinLen = 16 + blocks.reduce((n, [,b]) => n + Math.ceil(b.length / 16) * 16, 0)
+    const pmapLen = 16 + 16 * blocks.length
+    const types = pc ? [
+      [ROOT, w, [[0x06ed52bb, 12, 0, 4, 0]]],
+      [0x06ed52bb, w, [[0x412ddfe6, 12, 0, 4, 0]]],
+      [SCRIPT, 8, [[0x2f9ee305, 7, 0, 0, 0]]],
+      [PC_ENHANCED_SCRIPT, 8, [[0x2f9ee305, 7, 0, 0, 0], [0x11223344, 6, 4, 0, 0]]]
+    ] : [
+      [ROOT, w, [[0x06ed52bb, 12, 0, 4, 0]]],
+      [0x06ed52bb, w, [[0x412ddfe6, 12, 0, 4, 0]]],
+      [SCRIPT, 8, [[0x2f9ee305, 7, 0, 0, 0], [0x11223344, 6, 4, 0, 0]]]
+    ]
+    const pschLen = 12 + 8 * types.length + types.reduce((n, [,,f]) => n + 12 + 12 * f.length, 0)
+    const psigLen = 8 + 4 * types.length
+    const total = psinLen + pmapLen + pschLen + psigLen + 20
+    const bytes = new Uint8Array(Math.ceil(total / 16) * 16), d = view(bytes)
+    bytes.set(ascii('PSIN'), 0); d.setUint32(4, psinLen)
+    bytes.set(ascii('PMAP'), psinLen); d.setUint32(psinLen + 4, pmapLen); d.setUint32(psinLen + 8, 1); d.setUint16(psinLen + 12, blocks.length)
+    let pos = 16
+    blocks.forEach(([h, b], i) => {
+      const j = psinLen + 16 + 16 * i
+      d.setUint32(j, h); d.setUint32(j + 4, pos); d.setUint32(j + 12, b.length)
+      bytes.set(b, pos); pos += Math.ceil(b.length / 16) * 16
+    })
+    const pschAt = psinLen + pmapLen
+    bytes.set(ascii('PSCH'), pschAt); d.setUint32(pschAt + 4, pschLen); d.setUint32(pschAt + 8, types.length)
+    pos = 12 + 8 * types.length
+    types.forEach(([h, sz, fields], i) => {
+      d.setUint32(pschAt + 12 + 8 * i, h); d.setUint32(pschAt + 16 + 8 * i, pos)
+      d.setUint16(pschAt + pos + 2, fields.length); d.setUint32(pschAt + pos + 4, sz); pos += 12
+      fields.forEach(([fh, ft, fo, fs, fr]) => {
+        d.setUint32(pschAt + pos, fh); bytes[pschAt + pos + 4] = ft; bytes[pschAt + pos + 5] = fs
+        d.setUint16(pschAt + pos + 6, fo); d.setUint32(pschAt + pos + 8, fr); pos += 12
+      })
+    })
+    const psigAt = pschAt + pschLen
+    bytes.set(ascii('PSIG'), psigAt); d.setUint32(psigAt + 4, psigLen)
+    const chksAt = psigAt + psigLen
+    bytes.set(ascii('CHKS'), chksAt); d.setUint32(chksAt + 4, 20); bytes.set(ascii('xppp'), chksAt + 16)
+    checksum(bytes, chksAt, true)
+    return new Pso(bytes, pc)
+  }
+  const out = new Pso(rebuild(mk(true), mk(false)).bytes)
+  assert.equal(out.u32(out.field(SCRIPT, 0x11223344).at), 0x12345678)
+  assert.equal(out.d.getFloat32(out.field(SCRIPT, 0x2f9ee305).at), Math.fround(1.6))
 })

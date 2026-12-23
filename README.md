@@ -1,6 +1,6 @@
 # GTA V Save Converter
 
-Convert a GTA V **PC Story Mode** (or older PC-based Nintendo Switch port) save to a raw **Xbox 360 TU27** save and
+Convert a GTA V **PC Story Mode** (Legacy, Enhanced, or older PC-based Nintendo Switch port) save to a raw **Xbox 360 TU27** save and
 Xenia header for [gtav-nx](https://github.com/LoLrD/gtav-nx) on Nintendo Switch.
 The page runs in English or Russian. [Инструкция на русском](#инструкция-на-русском)
 
@@ -18,7 +18,7 @@ Xbox 360 key automatically in-browser from your own `default.xex` (from
 - **Back up your `gtav-nx` profile folder first.** Pick a free manual slot (`SGTA50000`–`SGTA50014`).
 - **Getting your old save:**
   - *Legacy Switch port:* dump your GTA V save with **JKSV** or **Checkpoint** (or DBI MTP → `7: Saves`).
-  - *Windows PC:* `Documents\Rockstar Games\GTA V\Profiles\<profile>\`.
+  - *Windows PC:* `Documents\Rockstar Games\GTA V\Profiles\<profile>\` (or `GTAV Enhanced\Profiles\<profile>\` for GTA V Enhanced).
   - Copy `SGTA50000`–`SGTA50015` (`SGTA50015` is autosave). Ignore `.bak` files and `pc_settings.bin`. Decrypted `PSIN` files are also supported.
 - **Getting the Xbox 360 key (no hex hunting):** access your Switch SD card (microSD reader, Hekate UMS, ftpd, or DBI MTP) and drag `/switch/gtav-nx/data/game/default.xex` directly into the page. The key is extracted locally in-browser in milliseconds.
 - **Built-in TU27 template:** a clean TU27 template is bundled automatically, so you do not need to copy `SGTA50015` from `gtav-nx`. A custom template override is available under **Advanced options**.

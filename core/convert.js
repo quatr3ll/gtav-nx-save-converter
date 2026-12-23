@@ -1,5 +1,5 @@
 import {decryptECB, encryptECB} from './aes.js'
-import {Pso, SV, PED, SCRIPT, LIMIT, check, checksum, ascii} from './pso.js'
+import {Pso, ROOT, SV, PED, SCRIPT, PC_SCRIPT, PC_ENHANCED_SCRIPT, LIMIT, align, check, checksum, ascii} from './pso.js'
 import {rebuild} from './builder.js'
 
 export function tiledOffset(x, y, width = 128, pitch = 1) {
@@ -124,7 +124,7 @@ export function sanitizeEmailInbox(file) {
   return removed
 }
 
-export function sanitize(file) {
+export function sanitize(file, {clean = true} = {}) {
   const {d} = file
   const pos = (min, ...path) => {
     const f = file.field(...path)
@@ -153,7 +153,7 @@ export function sanitize(file) {
   const bad = models.map((_,i) => invalid(coords.slice(i*3,i*3+3).map(o => d.getFloat32(o))))
   const repair = !!d.getUint8(air) || Math.abs(d.getFloat32(ped+8)-ground[2]) > 20 ||
     bad.some(Boolean) || !file.u32(state(0xa67e710f))
-  const contacts = cleanContacts(file)
+  const contacts = clean ? cleanContacts(file) : 0
   if (!repair) return {active, contacts, repaired: false}
   check(active >= 0, 'Unknown player model')
   check(ground.every(Number.isFinite) && ground.some(n => n !== 0) && Number.isFinite(angle),
@@ -192,22 +192,42 @@ function open(bytes, key, label) {
 }
 
 export function repair({xSave, xKey, fixGround = false}) {
-  const source = isPSIN(xSave) ? xSave.slice() : open(xSave, xKey, 'Xbox 360')
+  const raw = isPSIN(xSave) ? new Uint8Array(xSave) : open(xSave, xKey, 'Xbox 360')
   check(xKey?.length === 32, 'Xbox 360 key')
-  const file = new Pso(source)
+  let file = new Pso(raw)
+  const padded = align(file.end + 20)
+  const source = raw.length === padded ? raw : (() => { const b = new Uint8Array(padded); b.set(raw); return b })()
+  if (source !== raw) file = new Pso(source)
   const fogLinear = tile(file.fog(), true)
   const contacts = cleanContacts(file)
   const emailsRemoved = sanitizeEmailInbox(file)
   const stats = {mode: 'repair', contacts, emailsRemoved}
-  if (fixGround) Object.assign(stats, sanitize(file))
+  if (fixGround) {
+    const ground = sanitize(file, {clean: false})
+    stats.active = ground.active
+    stats.repaired = ground.repaired
+  }
   stats.hash = checksum(source, file.end, true)
   return {save: encryptECB(source, xKey), stats, fog: fogLinear}
 }
 
 export function convert({pcSave, template, pcKey, xKey, cleanup = true}) {
+  check(xKey?.length === 32, 'Xbox 360 key')
   const data = isPSIN(pcSave) ? pcSave : open(pcSave.subarray(0x108), pcKey, 'PC')
   const tplData = isPSIN(template) ? template : open(template, xKey, 'Xbox 360')
   const pc = new Pso(data, true), xbox = new Pso(tplData)
+  const pcRoot = pc.type(ROOT).fields
+  for (const m of xbox.type(ROOT).fields.values()) {
+    if (m.type !== 12 || m.sub !== 4) continue
+    const target = xbox.pointer(xbox.root.at + m.offset)
+    if (target && (target.hash === SV || target.hash === PED || target.hash === SCRIPT)) {
+      check(pcRoot.has(m.hash) && pc.pointer(pc.root.at + pcRoot.get(m.hash).offset),
+        'Missing required PC save section')
+    }
+  }
+  check(pc.blocks.has(SV) && pc.blocks.has(PED) &&
+    (pc.blocks.has(PC_SCRIPT) || pc.blocks.has(PC_ENHANCED_SCRIPT) || pc.blocks.has(SCRIPT)), 'Missing required PC save block')
+  pc.fog()
   const {bytes, stats} = rebuild(pc, xbox)
   const output = new Pso(bytes)
   const fog = output.fog()

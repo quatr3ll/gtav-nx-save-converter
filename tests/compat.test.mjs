@@ -140,3 +140,22 @@ test('An existing TU27 element definition and signature are not replaced', () =>
 test('A source array pointing at an unrelated PMAP block is rejected', () => {
   assert.throws(()=>rebuild(fixture(true,{blockHash:0x12345678}),fixture(false)), /Invalid ped array block/)
 })
+
+test('Duplicate PSCH entry hashes and bad schema header bytes are rejected', () => {
+  const pc = fixture(true), x = fixture(false)
+  const psch = pc.chunks.get('PSCH')
+  const pschAt = pc.bytes.byteOffset ? psch.byteOffset - pc.bytes.byteOffset : psch.byteOffset
+  const dup = pc.bytes.slice()
+  const d = view(dup)
+  // Set second PSCH hash equal to first (ROOT).
+  d.setUint32(pschAt + 12 + 8, ROOT)
+  checksum(dup, pc.end, true)
+  assert.throws(() => new Pso(dup, true), /Duplicate PSCH entry/)
+
+  const badHdr = pc.bytes.slice()
+  const bd = view(badHdr)
+  const elemOffset = bd.getUint32(pschAt + 16 + 16)
+  bd.setUint32(pschAt + elemOffset + 8, 1)
+  checksum(badHdr, pc.end, true)
+  assert.throws(() => rebuild(new Pso(badHdr, true), x), /Invalid ped array schema header/)
+})
