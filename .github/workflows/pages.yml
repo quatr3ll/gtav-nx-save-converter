@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir -p _site/core _site/assets
           cp index.html style.css app.js _site/
-          cp core/{aes,builder,convert,output,pso,xex}.js _site/core/
+          cp core/{aes,builder,compat,convert,output,pso,xex}.js _site/core/
           cp assets/tu27-template.psin.gz _site/assets/
       - uses: actions/upload-pages-artifact@v3
         with:

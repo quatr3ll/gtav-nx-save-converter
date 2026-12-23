@@ -125,7 +125,8 @@ export class Pso {
   size(m, depth = 0) {
     check(m && depth < 16, 'Invalid PSCH element')
     const {type, sub, ref} = m
-    if (type <= 9) return [1,1,1,2,2,4,4,4,8,16][type]
+    // PSO Vector3 is padded to 16 bytes; Vector4 is also 16 bytes.
+    if (type <= 10) return [1,1,1,2,2,4,4,4,8,16,16][type]
     if (type === 14 || (type === 11 && sub === 7)) return 4
     if (type === 11 && !sub) return ref >>> 16
     if (type === 12 && !sub) return this.type(ref).size
