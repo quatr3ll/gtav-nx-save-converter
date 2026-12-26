@@ -1,12 +1,13 @@
 # GTA V Save Converter
 
+**English** · [Русский](README.ru.md)
+
 Move your **Story Mode** progress from GTA V PC (Legacy or Enhanced) or the older PC-based Switch port to
 [gtav-recomp](https://github.com/andrewnakas/gtav-recomp) or [gtav-nx](https://github.com/LoLrD/gtav-nx).
 Already playing on TU27? You can repair your current save without converting the original again.
 
 **[Open for gtav-recomp](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=recomp)** ·
-**[Open for Nintendo Switch](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=switch)** ·
-[Инструкция на русском](#инструкция-на-русском)
+**[Open for Nintendo Switch](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=switch)**
 
 | Your save | What to do | What to install |
 | --- | --- | --- |
@@ -159,41 +160,6 @@ Choose **GitHub Actions** under **Settings → Pages**. The
 is adapted in `.github/workflows/pages.yml`. Pull requests run tests. A push
 to main or a manual run on main tests and deploys only the listed browser assets.
 No repository secrets are needed.
-
-## Инструкция на русском
-
-Откройте конвертер для [gtav-recomp](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=recomp)
-или [gtav-nx на Switch](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=switch).
-Если папки профиля ещё нет, запустите игру один раз. **Закройте игру и сделайте копию всей [папки `545408A7`](#profile-folders).**
-Вместо `<profile>` подставьте имя своего профиля, обычно `B13EBABEBABEBABE`.
-
-В обоих режимах нужен ключ Xbox 360. Перетащите в поле извлечения свой `data/game/default.xex` из папки игры.
-На Switch путь к файлу — `/switch/gtav-nx/data/game/default.xex`. Файлы обрабатываются в браузере.
-По умолчанию ключи остаются в памяти. Если включить запоминание, ключи сохранятся открытым текстом в localStorage
-и будут доступны скриптам других страниц на том же домене.
-
-### Перенос с ПК или старого порта Switch
-
-1. Найдите сейв по [таблице исходных файлов](#1-find-your-source-file). Подойдут ручные сохранения
-   `SGTA50000`–`SGTA50014` и автосейв `SGTA50015`. Пропустите `.bak` и `pc_settings.bin`.
-2. Перетащите сейв на страницу. Для зашифрованного файла введите ещё и ключ ПК из 64 шестнадцатеричных символов.
-   Для открытого `PSIN` достаточно ключа Xbox 360. Шаблон TU27 уже встроен.
-3. Выберите свободный ручной слот. Сохраните дату и время в конце названия, иначе игра может скрыть слот.
-   Если герой был в воздухе, оставьте включённым «Исправить автосейв в воздухе».
-4. Нажмите **Конвертировать → Скачать ZIP**. Распакуйте архив прямо в `545408A7/`, объединив папки
-   `00000001` и `Headers` с существующими. Если система предлагает перезаписать сейв, выберите другой слот.
-
-### Починка сейва TU27
-
-Если вы уже играете в gtav-recomp или gtav-nx, откройте **Починка сейва TU27**.
-Режим исправляет игровую почту и контакты. При необходимости можно вернуть героя на землю.
-
-1. Перетащите файл текущего слота, например `545408A7/00000001/SGTA50000/SGTA50000`.
-2. Укажите ключ Xbox 360 и нажмите **Починить сейв**.
-3. Скачайте результат и замените только файл сейва, сохранив его имя. Оставьте `.header` и миниатюру без изменений.
-
-После переноса или починки откройте **Игра → Загрузить игру**, проверьте героя, карту и прогресс миссий.
-Сохранитесь в другой слот и убедитесь, что он загружается, прежде чем убирать резервную копию.
 
 ## License
 
