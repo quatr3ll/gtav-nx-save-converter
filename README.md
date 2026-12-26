@@ -9,6 +9,8 @@ Already playing on TU27? You can repair your current save without converting the
 **[Open for gtav-recomp](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=recomp)** ·
 **[Open for Nintendo Switch](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=switch)**
 
+![Converter showing The Big Score at 74.2% and destination slot SGTA50000](docs/converter-en.png)
+
 | Your save | What to do | What to install |
 | --- | --- | --- |
 | PC or older Switch port | [Convert to Xbox 360 TU27](#convert-a-save) | ZIP with save and Xenia header |

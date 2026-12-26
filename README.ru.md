@@ -4,6 +4,9 @@
 
 Откройте конвертер для [gtav-recomp](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=recomp)
 или [gtav-nx на Switch](https://quatr3ll.github.io/gtav-recomp-save-converter/?target=switch).
+
+![Конвертер с миссией The Big Score, прогрессом 74,2% и слотом SGTA50000](docs/converter-ru.png)
+
 Если папки профиля ещё нет, запустите игру один раз. **Закройте игру и сделайте копию всей [папки `545408A7`](#папки-профилей).**
 Вместо `<profile>` подставьте имя своего профиля, обычно `B13EBABEBABEBABE`.
 
